@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
   AlertTriangle,
   Clock,
+  Info,
   KeyRound,
   LogOut,
   Megaphone,
@@ -174,7 +175,7 @@ export const AuthGateOverlay: React.FC<AuthGateOverlayProps> = ({
                   Prompt Engineering Studio
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  Classroom Workshop Access
+                  Class Access Verification
                 </p>
               </div>
             </div>
@@ -192,10 +193,24 @@ export const AuthGateOverlay: React.FC<AuthGateOverlayProps> = ({
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
-                    Sign in to enter the studio
+                    Sign in to access your class
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Use your verified <strong>@gmail.com</strong> Google account to save your progress and join your batch session.
+                    Verify your cohort enrollment to unlock your assigned tasks
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-blue-50/90 dark:bg-[#0C1830] border border-blue-500/35 space-y-2">
+                  <div className="flex items-center gap-2 text-blue-900 dark:text-blue-100 font-bold text-sm">
+                    <Info className="w-4 h-4 text-blue-600 dark:text-sky-400 shrink-0" />
+                    <span>Virtual Assistant Google Accounts Only</span>
+                  </div>
+                  <p className="text-xs sm:text-[13px] text-blue-900/90 dark:text-blue-200/85 leading-relaxed">
+                    Please sign in using your official{' '}
+                    <strong className="text-blue-950 dark:text-blue-100">
+                      Virtual Assistant Google Account (@gmail.com only)
+                    </strong>
+                    . Other email domains and personal duplicate accounts are not permitted.
                   </p>
                 </div>
 
@@ -211,7 +226,7 @@ export const AuthGateOverlay: React.FC<AuthGateOverlayProps> = ({
                   whileTap={{ scale: 0.98 }}
                   disabled={busy}
                   onClick={handleSignIn}
-                  className="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm flex items-center justify-center gap-3 shadow-md disabled:opacity-60"
+                  className="w-full py-3.5 px-5 rounded-full bg-white hover:bg-slate-50 text-slate-900 border border-slate-200/90 dark:border-transparent font-bold text-sm flex items-center justify-center gap-3 shadow-md cursor-pointer disabled:opacity-60"
                 >
                   <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -233,10 +248,6 @@ export const AuthGateOverlay: React.FC<AuthGateOverlayProps> = ({
                   </svg>
                   <span>{busy ? 'Signing in...' : 'Continue with Google'}</span>
                 </motion.button>
-
-                <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
-                  Only verified <strong>@gmail.com</strong> accounts are accepted for student access.
-                </p>
               </div>
             )}
 

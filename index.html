@@ -1915,13 +1915,20 @@
 
     window.getStudioSessionSnapshot = buildSessionPayload;
 
-    function saveSessionState(immediate = false) {
+    function saveSessionState(immediate = false, notifySaved = true) {
       if (isHydrating) return;
       const payload = buildSessionPayload();
+      let savedLocally = false;
       if (activeAccountUid) {
         try {
           localStorage.setItem(`${UID_STORAGE_PREFIX}${activeAccountUid}`, JSON.stringify(payload));
+          savedLocally = true;
         } catch (e) {}
+      }
+      if (savedLocally && notifySaved) {
+        window.dispatchEvent(new CustomEvent('studio:saved', {
+          detail: { immediate: Boolean(immediate), savedAt: Date.now() }
+        }));
       }
       window.dispatchEvent(new CustomEvent('studio:session-dirty', {
         detail: { payload, immediate: Boolean(immediate) }
@@ -2046,7 +2053,7 @@
       }
 
       syncHeaderState();
-      saveSessionState();
+      saveSessionState(false, false);
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }

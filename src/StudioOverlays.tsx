@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { CheckCircle, RotateCcw, WifiOff, X } from 'lucide-react';
+import { Check, CheckCircle, RotateCcw, WifiOff, X } from 'lucide-react';
 import { useOnlineStatus } from './usePWAInstall';
 
 type ActiveModal = 'script' | 'reset' | null;
@@ -11,10 +11,13 @@ const SPRING_TOAST = { type: 'spring' as const, stiffness: 420, damping: 28 };
 export function StudioOverlays() {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const [savedVisible, setSavedVisible] = useState(false);
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let savedDelayTimer: ReturnType<typeof setTimeout> | null = null;
+    let savedHideTimer: ReturnType<typeof setTimeout> | null = null;
 
     const onToast = (e: Event) => {
       const msg = (e as CustomEvent<{ message?: string }>).detail?.message;
@@ -22,6 +25,25 @@ export function StudioOverlays() {
       setToast({ id: Date.now(), message: msg });
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => setToast(null), 2600);
+    };
+
+    const showSavedToast = () => {
+      setSavedVisible(true);
+      if (savedHideTimer) clearTimeout(savedHideTimer);
+      savedHideTimer = setTimeout(() => setSavedVisible(false), 1800);
+    };
+
+    const onSaved = (e: Event) => {
+      const immediate = Boolean((e as CustomEvent<{ immediate?: boolean }>).detail?.immediate);
+      if (savedDelayTimer) {
+        clearTimeout(savedDelayTimer);
+        savedDelayTimer = null;
+      }
+      if (immediate) {
+        showSavedToast();
+      } else {
+        savedDelayTimer = setTimeout(showSavedToast, 450);
+      }
     };
 
     const onOpenModal = (e: Event) => {
@@ -34,11 +56,15 @@ export function StudioOverlays() {
     };
 
     window.addEventListener('studio:toast', onToast);
+    window.addEventListener('studio:saved', onSaved);
     window.addEventListener('studio:open-modal', onOpenModal);
     document.addEventListener('keydown', onKeyDown);
     return () => {
       if (timer) clearTimeout(timer);
+      if (savedDelayTimer) clearTimeout(savedDelayTimer);
+      if (savedHideTimer) clearTimeout(savedHideTimer);
       window.removeEventListener('studio:toast', onToast);
+      window.removeEventListener('studio:saved', onSaved);
       window.removeEventListener('studio:open-modal', onOpenModal);
       document.removeEventListener('keydown', onKeyDown);
     };
@@ -227,16 +253,17 @@ export function StudioOverlays() {
         )}
       </AnimatePresence>
 
-      {/* Framer Motion Toast Notification */}
+      {/* Framer Motion Bottom-Right Toast Stack (Action Toast + Non-Intrusive 'Saved' Confirmation) */}
       <div
         role="status"
         aria-live="polite"
-        className="no-print fixed bottom-6 right-6 z-50 pointer-events-none"
+        className="no-print fixed bottom-6 right-6 z-50 pointer-events-none flex flex-col items-end gap-2"
       >
         <AnimatePresence mode="wait">
           {toast && (
             <motion.div
               key={toast.id}
+              layout
               initial={{ opacity: 0, y: 20, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 14, scale: 0.95 }}
@@ -245,6 +272,23 @@ export function StudioOverlays() {
             >
               <CheckCircle className="w-4 h-4 text-teal-300 shrink-0" />
               <span>{toast.message}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {savedVisible && (
+            <motion.div
+              key="autosave-toast"
+              layout
+              initial={{ opacity: 0, y: 10, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={SPRING_TOAST}
+              className="px-3.5 py-1.5 rounded-full bg-slate-900/90 dark:bg-slate-800/95 backdrop-blur-md text-slate-100 text-xs font-semibold shadow-lg flex items-center gap-1.5 border border-emerald-500/35"
+            >
+              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>Saved</span>
             </motion.div>
           )}
         </AnimatePresence>
