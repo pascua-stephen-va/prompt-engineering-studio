@@ -1,0 +1,376 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.size() <= 160;
+    }
+
+    function isInstructor() {
+      return isVerified()
+        && request.auth.token.email == 'pascua.stephen.va@gmail.com';
+    }
+
+    function isVerifiedGmail() {
+      return isVerified()
+        && request.auth.token.email.matches('^[^@\\s]+@gmail\\.com$');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCodeId(code) {
+      return code is string && code.size() >= 4 && code.size() <= 32 && code.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidIdentityId(key) {
+      return key is string && key.size() >= 3 && key.size() <= 128 && key.matches('^[a-z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidClassCode(data) {
+      return data.keys().hasAll([
+          'code', 'batchNumber', 'startsAt', 'expiresAt',
+          'revoked', 'archived', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'batchNumber', 'startsAt', 'expiresAt',
+          'revoked', 'archived', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidCodeId(data.code)
+        && data.batchNumber is string && data.batchNumber.size() >= 1 && data.batchNumber.size() <= 40
+        && data.startsAt is timestamp
+        && data.expiresAt is timestamp
+        && data.expiresAt > data.startsAt
+        && data.revoked is bool
+        && data.archived is bool
+        && data.createdBy is string && data.createdBy.size() >= 3 && data.createdBy.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTaskCheckMap(m) {
+      return m is map
+        && m.keys().hasOnly(['task1', 'task2', 'task3', 'task4', 'task5', 'task6', 'task7']);
+    }
+
+    function isValidEnrollment(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'email', 'firstName', 'middleName', 'noMiddleName', 'lastName',
+          'fullName', 'identityKey', 'batchNumber', 'classCode', 'startsAt', 'expiresAt',
+          'blocked', 'revoked', 'flagged', 'flagReason',
+          'completedTasks', 'totalTasks', 'task1Strength', 'task5Frames', 'task6Clips',
+          'taskCheckMap', 'completedAllAt', 'activeSeconds', 'tabSwitches', 'largePastes',
+          'resetVersion', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'firstName', 'middleName', 'noMiddleName', 'lastName',
+          'fullName', 'identityKey', 'batchNumber', 'classCode', 'startsAt', 'expiresAt',
+          'blocked', 'revoked', 'flagged', 'flagReason',
+          'completedTasks', 'totalTasks', 'task1Strength', 'task5Frames', 'task6Clips',
+          'taskCheckMap', 'completedAllAt', 'activeSeconds', 'tabSwitches', 'largePastes',
+          'resetVersion', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 6 && data.email.size() <= 160
+        && data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80
+        && data.middleName is string && data.middleName.size() <= 80
+        && data.noMiddleName is bool
+        && data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 80
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 240
+        && isValidIdentityId(data.identityKey)
+        && data.batchNumber is string && data.batchNumber.size() >= 1 && data.batchNumber.size() <= 40
+        && isValidCodeId(data.classCode)
+        && data.startsAt is timestamp
+        && data.expiresAt is timestamp
+        && data.blocked is bool
+        && data.revoked is bool
+        && data.flagged is bool
+        && data.flagReason is string && data.flagReason.size() <= 200
+        && data.completedTasks is int && data.completedTasks >= 0 && data.completedTasks <= 7
+        && data.totalTasks is int && data.totalTasks == 7
+        && data.task1Strength is int && data.task1Strength >= 0 && data.task1Strength <= 5
+        && data.task5Frames is int && data.task5Frames >= 0 && data.task5Frames <= 5
+        && data.task6Clips is int && data.task6Clips >= 0 && data.task6Clips <= 5
+        && isValidTaskCheckMap(data.taskCheckMap)
+        && (data.completedAllAt == null || data.completedAllAt is timestamp)
+        && data.activeSeconds is int && data.activeSeconds >= 0 && data.activeSeconds <= 8640000
+        && data.tabSwitches is int && data.tabSwitches >= 0 && data.tabSwitches <= 100000
+        && data.largePastes is int && data.largePastes >= 0 && data.largePastes <= 100000
+        && data.resetVersion is int && data.resetVersion >= 0 && data.resetVersion <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudentIdentity(data) {
+      return data.keys().hasAll(['uid', 'batchNumber', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'batchNumber', 'createdAt'])
+        && isValidId(data.uid)
+        && data.batchNumber is string && data.batchNumber.size() >= 1 && data.batchNumber.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudentProgress(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'activeTab', 'anatomy', 'task1', 'task2', 'task3', 'task7',
+          'taskChecks', 'subChecks', 'resetVersion', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'activeTab', 'anatomy', 'task1', 'task2', 'task3', 'task7',
+          'taskChecks', 'subChecks', 'resetVersion', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.activeTab is string && data.activeTab in ['lesson', 'tasks-1-3', 'tasks-4-7']
+        && data.anatomy is map && data.anatomy.keys().size() <= 10
+        && data.task1 is map && data.task1.keys().size() <= 15
+        && data.task2 is map && data.task2.keys().size() <= 10
+        && data.task3 is map && data.task3.keys().size() <= 10
+        && data.task7 is map && data.task7.keys().size() <= 10
+        && data.taskChecks is map && data.taskChecks.keys().size() <= 10
+        && data.subChecks is map && data.subChecks.keys().size() <= 15
+        && data.resetVersion is int && data.resetVersion >= 0 && data.resetVersion <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['message', 'targetBatch', 'active', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['message', 'targetBatch', 'active', 'updatedBy', 'updatedAt'])
+        && data.message is string && data.message.size() <= 300
+        && data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 40
+        && data.active is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
+    function hasActiveStudentSession(uid) {
+      let enr = get(/databases/$(database)/documents/enrollments/$(uid)).data;
+      return enr.blocked == false
+        && enr.revoked == false
+        && request.time >= enr.startsAt
+        && request.time <= enr.expiresAt;
+    }
+
+    // --- 1. CLASS CODES ---
+    match /class_codes/{codeId} {
+      // Students may only look up a single code by exact ID; never list all codes
+      allow get: if isValidCodeId(codeId) && (isInstructor() || isVerifiedGmail());
+      allow list: if isInstructor();
+
+      allow create: if isInstructor()
+        && isValidCodeId(codeId)
+        && isValidClassCode(incoming())
+        && incoming().code == codeId
+        && incoming().createdBy == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isInstructor()
+        && isValidCodeId(codeId)
+        && isValidClassCode(incoming())
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isInstructor() && isValidCodeId(codeId);
+    }
+
+    // --- 2. STUDENT IDENTITIES (PII-FREE UNIQUENESS LOCK PER BATCH) ---
+    match /student_identities/{identityKey} {
+      // Single-doc get only so client can detect duplicates without exposing any PII
+      allow get: if isValidIdentityId(identityKey) && (isInstructor() || isVerifiedGmail());
+      allow list: if isInstructor();
+
+      allow create: if isValidIdentityId(identityKey)
+        && isValidStudentIdentity(incoming())
+        && (
+          isInstructor()
+          || (
+            isVerifiedGmail()
+            && incoming().uid == request.auth.uid
+            && incoming().createdAt == request.time
+            && existsAfter(/databases/$(database)/documents/enrollments/$(request.auth.uid))
+          )
+        );
+
+      allow update: if isInstructor()
+        && isValidIdentityId(identityKey)
+        && isValidStudentIdentity(incoming());
+
+      allow delete: if isInstructor() && isValidIdentityId(identityKey);
+    }
+
+    // --- 3. ENROLLMENTS (LOCKED STUDENT PROFILE + WINDOW + SUMMARY) ---
+    match /enrollments/{uid} {
+      allow get: if isValidId(uid) && (isInstructor() || (isOwner(uid) && isVerifiedGmail()));
+      allow list: if isInstructor();
+
+      allow create: if isValidId(uid)
+        && isValidEnrollment(incoming(), uid)
+        && (
+          isInstructor()
+          || (
+            isOwner(uid)
+            && isVerifiedGmail()
+            && incoming().email == request.auth.token.email
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && incoming().resetVersion == 0
+            && incoming().revoked == false
+            && exists(/databases/$(database)/documents/class_codes/$(incoming().classCode))
+            && (
+              // Path A: Normal registration with valid active class code & atomic identity lock
+              (
+                incoming().blocked == false
+                && incoming().flagged == false
+                && incoming().flagReason == ''
+                && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.revoked == false
+                && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.archived == false
+                && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.batchNumber == incoming().batchNumber
+                && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.startsAt == incoming().startsAt
+                && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.expiresAt == incoming().expiresAt
+                && request.time >= incoming().startsAt
+                && request.time <= incoming().expiresAt
+                && existsAfter(/databases/$(database)/documents/student_identities/$(incoming().identityKey))
+              )
+              // Path B: Duplicate identity detected — self-quarantine flagged & blocked record
+              || (
+                incoming().blocked == true
+                && incoming().flagged == true
+                && incoming().flagReason.size() > 0
+                && exists(/databases/$(database)/documents/student_identities/$(incoming().identityKey))
+              )
+            )
+          )
+        );
+
+      allow update: if isValidId(uid)
+        && isValidEnrollment(incoming(), uid)
+        && (
+          // Tier 1: Instructor full administrative override
+          (
+            isInstructor()
+            && incoming().uid == existing().uid
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+          )
+          // Tier 2: Active student syncing progress & passive activity metrics only
+          || (
+            isOwner(uid)
+            && isVerifiedGmail()
+            && existing().blocked == false
+            && existing().revoked == false
+            && request.time >= existing().startsAt
+            && request.time <= existing().expiresAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'completedTasks', 'task1Strength', 'task5Frames', 'task6Clips',
+              'taskCheckMap', 'completedAllAt', 'activeSeconds', 'tabSwitches',
+              'largePastes', 'updatedAt'
+            ])
+          )
+          // Tier 3: Expired (non-blocked, non-revoked) student entering a new valid class code
+          || (
+            isOwner(uid)
+            && isVerifiedGmail()
+            && existing().blocked == false
+            && existing().revoked == false
+            && request.time > existing().expiresAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'classCode', 'batchNumber', 'startsAt', 'expiresAt', 'updatedAt'
+            ])
+            && exists(/databases/$(database)/documents/class_codes/$(incoming().classCode))
+            && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.revoked == false
+            && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.archived == false
+            && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.batchNumber == incoming().batchNumber
+            && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.startsAt == incoming().startsAt
+            && get(/databases/$(database)/documents/class_codes/$(incoming().classCode)).data.expiresAt == incoming().expiresAt
+            && request.time >= incoming().startsAt
+            && request.time <= incoming().expiresAt
+          )
+        );
+
+      allow delete: if isInstructor() && isValidId(uid);
+    }
+
+    // --- 4. STUDENT PROGRESS (FULL WORKSPACE CLOUD SYNC) ---
+    match /student_progress/{uid} {
+      allow get: if isValidId(uid) && (isInstructor() || (isOwner(uid) && isVerifiedGmail()));
+      allow list: if isInstructor();
+
+      allow create: if isValidId(uid)
+        && isValidStudentProgress(incoming(), uid)
+        && (
+          isInstructor()
+          || (
+            isOwner(uid)
+            && isVerifiedGmail()
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/enrollments/$(uid))
+            && hasActiveStudentSession(uid)
+          )
+        );
+
+      allow update: if isValidId(uid)
+        && isValidStudentProgress(incoming(), uid)
+        && (
+          isInstructor()
+          || (
+            isOwner(uid)
+            && isVerifiedGmail()
+            && incoming().uid == existing().uid
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'activeTab', 'anatomy', 'task1', 'task2', 'task3', 'task7',
+              'taskChecks', 'subChecks', 'resetVersion', 'updatedAt'
+            ])
+            && exists(/databases/$(database)/documents/enrollments/$(uid))
+            && hasActiveStudentSession(uid)
+          )
+        );
+
+      allow delete: if isInstructor() && isValidId(uid);
+    }
+
+    // --- 5. CLASS ANNOUNCEMENTS (LIVE BROADCAST BANNER) ---
+    match /class_announcements/{announcementId} {
+      allow get: if announcementId == 'active' && (isInstructor() || isVerifiedGmail());
+      allow list: if isInstructor();
+
+      allow create, update: if isInstructor()
+        && announcementId == 'active'
+        && isValidAnnouncement(incoming())
+        && incoming().updatedBy == request.auth.token.email
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isInstructor() && announcementId == 'active';
+    }
+  }
+}

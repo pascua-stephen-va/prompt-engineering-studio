@@ -113,22 +113,15 @@ select,
   border-radius: 8px;
 }
 
-/* Tactile Spring Transitions for Material 3 Expressive */
+/* Material 3 Expressive Surface Primitives (Motion driven by Framer Motion) */
 .m3-spring {
-  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.m3-spring:active {
-  transform: scale(0.96);
+  will-change: transform;
 }
 
 .m3-card {
   background-color: var(--m3-surface-1);
   border: 1px solid var(--m3-border);
   border-radius: 24px;
-  transition:
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.3s ease,
-    border-color 0.25s ease;
 }
 
 .m3-card-elevated {
@@ -139,13 +132,7 @@ select,
 
 .m3-pill {
   border-radius: 9999px;
-  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.m3-pill:hover {
-  transform: translateY(-2px);
-}
-.m3-pill:active {
-  transform: scale(0.95);
+  will-change: transform;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -170,4 +157,78 @@ select,
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.7);
+}
+
+/* Completed Task & Tracker Visual Rewards */
+.task-section-done {
+  border-color: rgba(20, 184, 166, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.25), 0 14px 36px -14px rgba(13, 148, 136, 0.22);
+}
+
+.sub-card-done {
+  border-color: rgba(20, 184, 166, 0.65) !important;
+  background-color: rgba(20, 184, 166, 0.08) !important;
+}
+
+details.collapsible-guide > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.collapsible-guide > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Clean Print / Save-as-PDF Workbook Stylesheet */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt !important;
+  }
+
+  header,
+  nav,
+  .no-print,
+  #studio-header-root,
+  #studio-overlays-root,
+  #studio-classroom-root,
+  button:not(.print-keep) {
+    display: none !important;
+  }
+
+  .tab-panel {
+    display: block !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .m3-card,
+  .m3-card-elevated {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  pre {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+  }
+
+  section {
+    break-inside: avoid;
+    margin-bottom: 1.25rem !important;
+  }
 }

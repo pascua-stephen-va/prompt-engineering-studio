@@ -11,7 +11,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/jpeg" href="/src/assets/images/prompt_studio_icon_1795671606648.jpg" />
   <link rel="shortcut icon" type="image/jpeg" href="/src/assets/images/prompt_studio_icon_1795671606648.jpg" />
-  <link rel="apple-touch-icon" href="/src/assets/images/prompt_studio_icon_1795671606648.jpg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="theme-color" content="#0B0F19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PromptStudio" />
 
   <!-- Apply manual localStorage override or system prefers-color-scheme before first paint -->
   <script>
@@ -32,8 +37,6 @@
 
   <!-- Production Tailwind CSS v4 (Vite Pipeline) -->
   <link rel="stylesheet" href="/src/index.css" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -45,80 +48,8 @@
   <!-- Top Ambient Glow -->
   <div class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-indigo-500/10 via-teal-500/5 to-transparent -z-10" aria-hidden="true"></div>
 
-  <!-- Sticky Expressive Header -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-[#0B0F19]/85 border-b border-slate-700/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <img
-          src="/src/assets/images/prompt_studio_icon_1795671606648.jpg"
-          alt="Prompt Engineering Studio icon"
-          referrerpolicy="no-referrer"
-          class="w-11 h-11 rounded-2xl object-cover shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 m3-spring shrink-0"
-        />
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
-              Interactive Studio
-            </span>
-            <span class="hidden sm:inline-flex px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-500/25">
-              1 Core Lesson · 7 Live Tasks
-            </span>
-          </div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
-            Prompt Engineering
-          </h1>
-        </div>
-      </div>
-
-      <!-- Progress Pill & Controls -->
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <!-- Task Completion Counter -->
-        <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-700/20 text-xs sm:text-sm font-semibold">
-          <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
-          <span class="text-slate-700 dark:text-slate-200">Progress:</span>
-          <span id="header-progress-count" class="font-extrabold text-indigo-600 dark:text-indigo-400">0/7</span>
-        </div>
-
-        <!-- Export All Prompts Button -->
-        <button id="btn-export-all" type="button" class="m3-pill px-4 py-2 text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 flex items-center gap-1.5" title="Download all your built prompts and scripts as a text file">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Export Workbook</span>
-        </button>
-
-        <!-- Reset Session Button -->
-        <button id="btn-reset-session" type="button" class="m3-pill px-3.5 py-2 text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 text-slate-700 dark:text-slate-300 border border-slate-700/20 flex items-center gap-1.5" title="Reset saved freestyle inputs and task progress">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span class="hidden lg:inline">Reset Session</span>
-        </button>
-
-        <!-- Framer Motion Theme Toggle Mount -->
-        <div id="theme-toggle-root" class="shrink-0"></div>
-      </div>
-    </div>
-
-    <!-- Primary Navigation Tabs (Material 3 Pill Bar) -->
-    <nav aria-label="Curriculum sections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 overflow-x-auto no-scrollbar">
-      <div class="flex items-center gap-2 min-w-max" role="tablist">
-        <button type="button" role="tab" id="tab-nav-lesson" aria-selected="true" aria-controls="tab-lesson" data-tab="lesson" class="nav-tab m3-pill px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
-          <i data-lucide="compass" class="w-4 h-4"></i>
-          <span>Core Lesson & Pipeline</span>
-        </button>
-        <button type="button" role="tab" id="tab-nav-tasks-1-3" aria-selected="false" aria-controls="tab-tasks-1-3" data-tab="tasks-1-3" class="nav-tab m3-pill px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-700/20">
-          <i data-lucide="sliders" class="w-4 h-4"></i>
-          <span>Tasks 1–3: Prompt & Script Lab</span>
-        </button>
-        <button type="button" role="tab" id="tab-nav-tasks-4-7" aria-selected="false" aria-controls="tab-tasks-4-7" data-tab="tasks-4-7" class="nav-tab m3-pill px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-700/20">
-          <i data-lucide="film" class="w-4 h-4"></i>
-          <span>Tasks 4–7: Video Production</span>
-        </button>
-        <button type="button" role="tab" id="tab-nav-deliverables" aria-selected="false" aria-controls="tab-deliverables" data-tab="deliverables" class="nav-tab m3-pill px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-700/20">
-          <i data-lucide="folder-check" class="w-4 h-4"></i>
-          <span>Saving Your Outputs</span>
-        </button>
-      </div>
-    </nav>
-  </header>
+  <!-- Framer Motion Streamlined Single-Row Sticky Header Mount -->
+  <div id="studio-header-root" class="sticky top-0 z-40"></div>
 
   <!-- Main Workspace -->
   <main id="main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
@@ -473,12 +404,41 @@
           </div>
         </div>
       </section>
+
+      <!-- Bottom Section Navigation -->
+      <div class="no-print flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-700/15">
+        <button type="button" onclick="window.switchTab('tasks-1-3')" class="m3-pill px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/20 flex items-center gap-2">
+          <span>Continue to Tasks 1–3: Prompt & Script Lab</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
 
     <!-- ==========================================
          TAB 2: TASKS 1–3 (PROMPT & SCRIPT LAB)
     =========================================== -->
     <div id="tab-tasks-1-3" role="tabpanel" aria-labelledby="tab-nav-tasks-1-3" class="tab-panel hidden space-y-12">
+
+      <!-- Quick-Jump Task Stepper (Tasks 1–3) -->
+      <div class="no-print m3-card p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2">Quick Jump</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-stepper-task="task1" data-jump-target="section-task-1" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold flex items-center justify-center">1</span>
+            <span>Task 1: Positive</span>
+          </button>
+          <span class="text-slate-400 text-xs hidden sm:inline">→</span>
+          <button type="button" data-stepper-task="task2" data-jump-target="section-task-2" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold flex items-center justify-center">2</span>
+            <span>Task 2: Negative</span>
+          </button>
+          <span class="text-slate-400 text-xs hidden sm:inline">→</span>
+          <button type="button" data-stepper-task="task3" data-jump-target="section-task-3" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-teal-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-extrabold flex items-center justify-center">3</span>
+            <span>Task 3: 50s Script</span>
+          </button>
+        </div>
+      </div>
 
       <!-- TASK 1: POSITIVE PROMPTING -->
       <section id="section-task-1" aria-labelledby="heading-task-1" class="m3-card-elevated p-6 sm:p-8 space-y-6">
@@ -487,7 +447,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-600 text-white">Task 1</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                Positive prompting · AI Tool (ChatGPT, Google Gemini & Copilot) · 10 minutes
+                Positive prompting · AI Tool (ChatGPT, Google Gemini & Copilot)
               </span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">
                 <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
@@ -510,38 +470,36 @@
         <!-- Steps & Starter Example Row -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 space-y-4">
-            <div class="m3-card p-5 space-y-3">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Run These Steps (Build One Layer at a Time)
-              </h3>
-              <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium">
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">1</span> Open ONE new chat; invent any character and action</li>
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">2</span> Add setting, time of day, and mood</li>
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">3</span> Pick any art style, palette, and lighting</li>
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">4</span> Pick lens & depth of field, then generate Version A</li>
+            <details open class="collapsible-guide m3-card p-5 space-y-3">
+              <summary class="flex items-center justify-between gap-2 select-none">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Run These Steps (Build One Layer at a Time)
+                </h3>
+                <i data-lucide="chevron-down" class="collapsible-chevron w-4 h-4 text-slate-400 shrink-0"></i>
+              </summary>
+              <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium pt-2">
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">1</span> Open ONE new chat; invent any character and action</li>
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">2</span> Add setting, time of day, and mood</li>
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">3</span> Pick any art style, palette, and lighting</li>
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">4</span> Pick lens & depth of field, then generate Version A</li>
               </ol>
-            </div>
+            </details>
 
             <div class="m3-card p-5 space-y-3 bg-indigo-950/5 dark:bg-indigo-950/30">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                  Optional Starter Example
+                  Freestyle Starter Gallery (9 Art Styles)
                 </h3>
-                <div class="flex items-center gap-3">
-                  <button type="button" id="btn-clear-task1-freestyle" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">
-                    Clear to Freestyle
-                  </button>
-                  <button type="button" id="btn-load-task1-class" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-                    Load Starter
-                  </button>
-                </div>
+                <button type="button" id="btn-clear-task1-freestyle" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">
+                  Clear to Freestyle
+                </button>
               </div>
-              <p class="text-xs sm:text-sm font-mono text-slate-700 dark:text-slate-300 leading-relaxed">
-                "A weathered older traveler in a heavy wool coat and knit cap, gazing out toward the horizon, standing on a fog-covered coastal cliff at dawn, oil painting style, muted palette, Rembrandt lighting, 35mm lens, shallow depth of field, warm rim light."
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                Start from any art style below to load a matching subject, setting, palette, and camera stack—then edit freely. Tasks 1–4 sync automatically.
               </p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                Replace the subject, setting, and style layers on the right with any character, world, or concept of your own.
-              </p>
+              <div id="t1-genre-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- Populated dynamically via JS -->
+              </div>
             </div>
           </div>
 
@@ -560,22 +518,42 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="t1-subject" class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">1. Subject & Action (Freestyle)</label>
-                <input id="t1-subject" type="text" placeholder="e.g. A young street chef plating noodles in a linen apron" value="A weathered older traveler in a heavy wool coat and knit cap, gazing out toward the horizon" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-700/25 text-xs sm:text-sm" />
+                <input id="t1-subject" type="text" placeholder="e.g. A young street chef plating noodles in a linen apron" value="A weathered older lighthouse keeper in a heavy wool coat and knit cap, gazing out to sea" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-700/25 text-xs sm:text-sm" />
               </div>
               <div>
                 <label for="t1-setting" class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">2. Setting, Time & Mood (Freestyle)</label>
-                <input id="t1-setting" type="text" placeholder="e.g. inside a rain-soaked neon night market" value="standing on a fog-covered coastal cliff at dawn" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-700/25 text-xs sm:text-sm" />
+                <input id="t1-setting" type="text" placeholder="e.g. inside a rain-soaked neon night market" value="standing on a fog-covered cliff at dawn" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-700/25 text-xs sm:text-sm" />
               </div>
             </div>
 
             <!-- Swap Pill Selectors -->
             <div class="space-y-3">
               <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-bold uppercase text-slate-600 dark:text-slate-400">Subject Gender</span>
+                  <span id="t1-gender-sync-hint" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                    Syncs Task 1 prompt &amp; Task 2 opposites
+                  </span>
+                </div>
+                <div id="t1-gender-pills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div>
                 <span class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-1.5">Art Style</span>
                 <div id="t1-style-pills" class="flex flex-wrap gap-1.5"></div>
               </div>
               <div>
-                <span class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-1.5">Palette</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase text-slate-600 dark:text-slate-400">Palette</span>
+                    <span id="t1-palette-sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">
+                      Auto-matched to style
+                    </span>
+                  </div>
+                  <button type="button" id="btn-toggle-palette-override" class="m3-pill px-2.5 py-1 text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/15 border border-slate-700/20 flex items-center gap-1.5">
+                    <i data-lucide="sliders" class="w-3 h-3"></i>
+                    <span id="btn-toggle-palette-override-label">Override Palette</span>
+                  </button>
+                </div>
                 <div id="t1-palette-pills" class="flex flex-wrap gap-1.5"></div>
               </div>
               <div>
@@ -592,6 +570,24 @@
                   <div id="t1-accent-pills" class="flex flex-wrap gap-1.5"></div>
                 </div>
               </div>
+            </div>
+
+            <!-- Live Prompt Strength Checker & Coaching Tip -->
+            <div id="t1-strength-panel" class="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-700/20 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  <i data-lucide="gauge" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                  <span>Prompt Strength</span>
+                </div>
+                <span id="t1-strength-label" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">
+                  5/5 · Production-Ready
+                </span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-900 overflow-hidden">
+                <div id="t1-strength-bar" class="h-full rounded-full bg-teal-500" style="width: 100%"></div>
+              </div>
+              <div id="t1-strength-checks" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              <p id="t1-strength-tip" class="text-xs text-slate-600 dark:text-slate-300 leading-snug"></p>
             </div>
 
             <!-- Compiled Task 1 Output -->
@@ -620,7 +616,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-600 text-white">Task 2</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
-                Positive and negative prompts · AI Tool (ChatGPT, Google Gemini & Copilot) · 10 minutes
+                Positive and negative prompts · AI Tool (ChatGPT, Google Gemini & Copilot)
               </span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
                 <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
@@ -662,44 +658,56 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Left Column: Steps & Mirror Guide -->
           <div class="lg:col-span-5 space-y-4">
-            <div class="m3-card p-5 space-y-3">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                Run These Steps (Same Thread, Version B vs. Version A)
-              </h3>
-              <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium">
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center">1</span> Stay in the same thread</li>
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center">2</span> Re-paste your Task 1 prompt</li>
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center">3</span> Add Negative Prompts: mandatory list plus mirror terms</li>
-                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center">4</span> Generate as Version B, compare with Version A</li>
+            <details open class="collapsible-guide m3-card p-5 space-y-3">
+              <summary class="flex items-center justify-between gap-2 select-none">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                  Run These Steps (Same Thread, Version B vs. Version A)
+                </h3>
+                <i data-lucide="chevron-down" class="collapsible-chevron w-4 h-4 text-slate-400 shrink-0"></i>
+              </summary>
+              <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium pt-2">
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center shrink-0">1</span> Stay in the same thread</li>
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center shrink-0">2</span> Re-paste your Task 1 prompt</li>
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center shrink-0">3</span> Add Negative Prompts: mandatory list plus mirror terms</li>
+                <li class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center justify-center shrink-0">4</span> Generate as Version B, compare with Version A</li>
               </ol>
-            </div>
+            </details>
 
-            <div class="m3-card p-5 space-y-3">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Extra Mirror Presets (Optional One-Click Add)
-              </h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400">
-                Task 1 selections automatically mirror opposites on the right. Click any extra preset below if you want additional exclusions:
-              </p>
-              <div class="space-y-2 text-xs">
-                <button type="button" data-mirror="young man, clean-shaven, flawless skin" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between">
-                  <span><strong>Older/weathered subject?</strong> Exclude: young man, clean-shaven, flawless skin</span>
-                  <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
-                </button>
-                <button type="button" data-mirror="clear sky, bright midday, harsh sun" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between">
-                  <span><strong>Fog, dawn, or moody?</strong> Exclude: clear sky, bright midday, harsh sun</span>
-                  <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
-                </button>
-                <button type="button" data-mirror="photorealistic, 3D render, anime" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between">
-                  <span><strong>Painted/illustrated?</strong> Exclude: photorealistic, 3D render, anime</span>
-                  <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
-                </button>
-                <button type="button" data-mirror="crowd, busy background, smiling, cityscape" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between">
-                  <span><strong>Calm, minimal coastal shot?</strong> Exclude: crowd, busy background, smiling, cityscape</span>
-                  <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
-                </button>
+            <details open class="collapsible-guide m3-card p-5 space-y-3">
+              <summary class="flex items-center justify-between gap-2 select-none">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Extra Mirror Presets (Optional One-Click Add)
+                </h3>
+                <i data-lucide="chevron-down" class="collapsible-chevron w-4 h-4 text-slate-400 shrink-0"></i>
+              </summary>
+              <div class="space-y-3 pt-2">
+                <p class="text-xs text-slate-600 dark:text-slate-400">
+                  Task 1 selections automatically mirror opposites on the right. Click any extra preset below if you want additional exclusions:
+                </p>
+                <div class="space-y-2 text-xs">
+                  <button type="button" data-mirror="young man, clean-shaven, flawless skin" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between gap-2">
+                    <span><strong>Older/weathered subject?</strong> Exclude: young man, clean-shaven, flawless skin</span>
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  </button>
+                  <button type="button" data-mirror="clear sky, bright midday, harsh sun" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between gap-2">
+                    <span><strong>Fog, dawn, or moody?</strong> Exclude: clear sky, bright midday, harsh sun</span>
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  </button>
+                  <button type="button" data-mirror="photorealistic, 3D render, anime" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between gap-2">
+                    <span><strong>Painted / illustrated?</strong> Exclude: photorealistic, 3D render, anime</span>
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  </button>
+                  <button type="button" data-mirror="cartoon, anime, oil painting, CGI" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between gap-2">
+                    <span><strong>Cinematic / documentary photo?</strong> Exclude: cartoon, anime, oil painting, CGI</span>
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  </button>
+                  <button type="button" data-mirror="crowd, busy background, smiling, cityscape" class="mirror-preset-btn w-full text-left p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 border border-slate-700/20 flex items-center justify-between gap-2">
+                    <span><strong>Calm, minimal scene?</strong> Exclude: crowd, busy background, smiling, cityscape</span>
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                  </button>
+                </div>
               </div>
-            </div>
+            </details>
           </div>
 
           <!-- Right Column: Interactive Exclusion Chips & Output -->
@@ -714,6 +722,18 @@
             </div>
 
             <div class="space-y-4">
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-700/20 flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <span class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-200">
+                    Subject Gender (Synced with Task 1)
+                  </span>
+                  <span id="t2-gender-mirror-note" class="block text-[11px] text-slate-500 dark:text-slate-400">
+                    Auto-mirrors opposite gender into Negative Prompts
+                  </span>
+                </div>
+                <div id="t2-gender-pills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
               <div>
                 <span class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-2">
                   1. Mandatory Technical Faults (Always Exclude)
@@ -746,8 +766,13 @@
 
             <!-- Combined Task 2 Prompt Output -->
             <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Task 2 Combined Output (Version B Prompt)</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Task 2 Combined Output (Version B Prompt)</span>
+                  <span id="t2-exclusion-breakdown" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                    11 Mandatory · 0 Auto-Mirrored · 0 Custom
+                  </span>
+                </div>
                 <button type="button" id="btn-copy-t2" class="m3-pill px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                   <span>Copy Version B Prompt</span>
@@ -770,7 +795,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-600 text-white">Task 3</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                50-second video script · AI Tool (ChatGPT, Google Gemini & Copilot) · 15 minutes
+                50-second video script · AI Tool (ChatGPT, Google Gemini & Copilot)
               </span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -827,7 +852,12 @@
           <div class="lg:col-span-7 m3-card p-5 bg-slate-900 text-slate-100 flex flex-col justify-between space-y-4">
             <div class="space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Copy & Paste Generic Master Prompt (Same Thread)</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Copy & Paste Generic Master Prompt (Same Thread)</span>
+                  <span id="t3-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/20 text-teal-200 border border-teal-400/30">
+                    Open Freestyle Arc · Synced
+                  </span>
+                </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" id="btn-open-script-modal" class="m3-pill px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-teal-300 text-xs font-bold flex items-center gap-1">
                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
@@ -851,12 +881,50 @@
           </div>
         </div>
       </section>
+
+      <!-- Bottom Section Navigation -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-700/15">
+        <button type="button" onclick="window.switchTab('lesson')" class="m3-pill px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm border border-slate-700/20 flex items-center gap-2">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Core Lesson</span>
+        </button>
+        <button type="button" onclick="window.switchTab('tasks-4-7')" class="m3-pill px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/20 flex items-center gap-2">
+          <span>Continue to Tasks 4–7: Video Production</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
 
     <!-- ==========================================
          TAB 3: TASKS 4–7 (VIDEO PRODUCTION CHAIN)
     =========================================== -->
     <div id="tab-tasks-4-7" role="tabpanel" aria-labelledby="tab-nav-tasks-4-7" class="tab-panel hidden space-y-12">
+
+      <!-- Quick-Jump Task Stepper (Tasks 4–7) -->
+      <div class="no-print m3-card p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2">Quick Jump</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-stepper-task="task4" data-jump-target="section-task-4" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-teal-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-extrabold flex items-center justify-center">4</span>
+            <span>Task 4: JSON</span>
+          </button>
+          <span class="text-slate-400 text-xs hidden sm:inline">→</span>
+          <button type="button" data-stepper-task="task5" data-jump-target="section-task-5" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-teal-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-300 text-[10px] font-extrabold flex items-center justify-center">5</span>
+            <span>Task 5: Frames</span>
+          </button>
+          <span class="text-slate-400 text-xs hidden sm:inline">→</span>
+          <button type="button" data-stepper-task="task6" data-jump-target="section-task-6" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-extrabold flex items-center justify-center">6</span>
+            <span>Task 6: Flow Video</span>
+          </button>
+          <span class="text-slate-400 text-xs hidden sm:inline">→</span>
+          <button type="button" data-stepper-task="task7" data-jump-target="section-task-7" class="task-stepper-btn m3-pill px-3.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-amber-500/15 border border-slate-700/20 flex items-center gap-1.5">
+            <span class="stepper-dot w-4 h-4 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold flex items-center justify-center">7</span>
+            <span>Task 7: Voiceover</span>
+          </button>
+        </div>
+      </div>
 
       <!-- TASK 4: PROMPT TWEAKING (JSON STRUCTURE) -->
       <section id="section-task-4" aria-labelledby="heading-task-4" class="m3-card-elevated p-6 sm:p-8 space-y-6">
@@ -865,7 +933,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-teal-600 text-white">Task 4</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
-                Prompt tweaking (JSON) · AI Tool (ChatGPT, Google Gemini & Copilot) · 15 minutes
+                Prompt tweaking (JSON) · AI Tool (ChatGPT, Google Gemini & Copilot)
               </span>
             </div>
             <h2 id="heading-task-4" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -915,7 +983,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-teal-600 text-white">Task 5</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">
-                Text to image · AI Tool (ChatGPT, Google Gemini & Copilot) · 15 minutes
+                Text to image · AI Tool (ChatGPT, Google Gemini & Copilot)
               </span>
             </div>
             <h2 id="heading-task-5" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -933,15 +1001,18 @@
 
         <!-- Single-Thread Instructions & Continuity Check -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-6 m3-card p-5 space-y-3">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">How to Run Task 5 (From Your Single Thread)</span>
-            <ol class="text-xs sm:text-sm space-y-2 text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside">
+          <details open class="collapsible-guide lg:col-span-6 m3-card p-5 space-y-3">
+            <summary class="flex items-center justify-between gap-2 select-none">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">How to Run Task 5 (From Your Single Thread)</span>
+              <i data-lucide="chevron-down" class="collapsible-chevron w-4 h-4 text-slate-400 shrink-0"></i>
+            </summary>
+            <ol class="text-xs sm:text-sm space-y-2 text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside pt-2">
               <li>Scroll up in your <strong>same AI Tool thread</strong> to your generated <strong>Task 3 script</strong>.</li>
               <li>Copy <strong>Scene 1's Text to Image Prompt</strong> and its <strong>Negative Prompt</strong> directly from that reply.</li>
               <li>Paste both into the bottom of the <strong>same thread</strong> (or write: <em>"Generate Scene 1 using the Text to Image Prompt and Negative Prompt from above"</em>).</li>
               <li>Inspect the image for face, wardrobe, and style continuity, then repeat for <strong>Scenes 2, 3, 4, and 5</strong>. Regenerate any frame that drifts.</li>
             </ol>
-          </div>
+          </details>
           <div class="lg:col-span-6 p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">Single-Thread Continuity Verification</span>
@@ -958,13 +1029,18 @@
         <!-- Interactive 5-Frame Single-Thread Progress Tracker (No Pre-Written Prompts) -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              5-Frame Generation Tracker (Copy Prompts Directly From Your Task 3 Thread Reply)
-            </h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                5-Frame Generation Tracker (Copy Prompts Directly From Your Task 3 Thread Reply)
+              </h3>
+              <span id="t5-frames-counter" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">
+                0/5 Frames Ready
+              </span>
+            </div>
             <span class="text-xs text-slate-500">Check off each frame as you generate & download it</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 1</span>
                 <input type="checkbox" data-sub-check="t5-frame-1" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
@@ -972,7 +1048,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Hook (0–10s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 1 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 2</span>
                 <input type="checkbox" data-sub-check="t5-frame-2" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
@@ -980,7 +1056,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Context (10–20s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 2 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 3</span>
                 <input type="checkbox" data-sub-check="t5-frame-3" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
@@ -988,7 +1064,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Re-Hook (20–30s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 3 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 4</span>
                 <input type="checkbox" data-sub-check="t5-frame-4" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
@@ -996,7 +1072,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Value (30–40s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 4 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 5</span>
                 <input type="checkbox" data-sub-check="t5-frame-5" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
@@ -1015,7 +1091,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-600 text-white">Task 6</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                Image to video · Google Flow · 15 minutes
+                Image to video · Google Flow
               </span>
             </div>
             <h2 id="heading-task-6" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -1032,15 +1108,18 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="m3-card p-5 space-y-2.5">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Run These Steps (Use Your Task 4 Thread Output)</span>
-            <ol class="text-xs sm:text-sm space-y-1.5 text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside">
+          <details open class="collapsible-guide m3-card p-5 space-y-2.5">
+            <summary class="flex items-center justify-between gap-2 select-none">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Run These Steps (Use Your Task 4 Thread Output)</span>
+              <i data-lucide="chevron-down" class="collapsible-chevron w-4 h-4 text-slate-400 shrink-0"></i>
+            </summary>
+            <ol class="text-xs sm:text-sm space-y-1.5 text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside pt-2">
               <li>Open <strong>Google Flow</strong> and start a new vertical 9:16 project.</li>
               <li>Upload your <strong>Scene 1 image</strong> generated in Task 5.</li>
               <li>Return to your <strong>single AI Tool thread</strong>, copy <strong>JSON Block 1</strong> from your Task 4 reply (including its curly brackets <code>{ ... }</code>), and paste it into the Google Flow prompt box.</li>
               <li>Generate and download the clip, then repeat for <strong>Scenes 2 to 5</strong> using Blocks 2–5 from your thread.</li>
             </ol>
-          </div>
+          </details>
           <div class="m3-card p-5 space-y-2.5 flex flex-col justify-between bg-indigo-950/5 dark:bg-indigo-950/30">
             <div class="space-y-2">
               <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Single-Thread Handoff Reminder</span>
@@ -1057,13 +1136,18 @@
         <!-- Interactive 5-Clip Single-Thread Tracker (No Pre-Written JSON Prompts) -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              5-Clip Motion Tracker (Copy JSON Blocks 1–5 From Your Task 4 Thread Reply)
-            </h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                5-Clip Motion Tracker (Copy JSON Blocks 1–5 From Your Task 4 Thread Reply)
+              </h3>
+              <span id="t6-clips-counter" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
+                0/5 Clips Done
+              </span>
+            </div>
             <span class="text-xs text-slate-500">Check off each clip once generated & downloaded</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-600 text-white">Clip 1</span>
                 <input type="checkbox" data-sub-check="t6-clip-1" class="sub-task-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
@@ -1071,7 +1155,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Frame 1 + JSON #1</div>
               <p class="text-slate-600 dark:text-slate-400">Upload Task 5 Frame 1 & paste JSON Block 1 from your Task 4 reply.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-600 text-white">Clip 2</span>
                 <input type="checkbox" data-sub-check="t6-clip-2" class="sub-task-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
@@ -1079,7 +1163,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Frame 2 + JSON #2</div>
               <p class="text-slate-600 dark:text-slate-400">Upload Task 5 Frame 2 & paste JSON Block 2 from your Task 4 reply.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-600 text-white">Clip 3</span>
                 <input type="checkbox" data-sub-check="t6-clip-3" class="sub-task-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
@@ -1087,7 +1171,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Frame 3 + JSON #3</div>
               <p class="text-slate-600 dark:text-slate-400">Upload Task 5 Frame 3 & paste JSON Block 3 from your Task 4 reply.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-600 text-white">Clip 4</span>
                 <input type="checkbox" data-sub-check="t6-clip-4" class="sub-task-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
@@ -1095,7 +1179,7 @@
               <div class="font-bold text-slate-900 dark:text-white">Frame 4 + JSON #4</div>
               <p class="text-slate-600 dark:text-slate-400">Upload Task 5 Frame 4 & paste JSON Block 4 from your Task 4 reply.</p>
             </label>
-            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50 transition-colors">
+            <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-indigo-500/50">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-indigo-600 text-white">Clip 5</span>
                 <input type="checkbox" data-sub-check="t6-clip-5" class="sub-task-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
@@ -1114,7 +1198,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-600 text-white">Task 7</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                Video to voiceover · ElevenLabs + video editor · 20 minutes
+                Video to voiceover · ElevenLabs + video editor
               </span>
             </div>
             <h2 id="heading-task-7" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -1132,25 +1216,30 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Steps & Class Settings -->
-          <div class="m3-card p-5 space-y-4">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              Run These Steps (Voiceover, Stitch, Sync, Export)
-            </h3>
-            <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside">
-              <li>Copy your 5 <strong>Voiceover (A)</strong> lines from your Task 3 thread reply into <strong>elevenlabs.io</strong> and download the MP3</li>
-              <li>Pick a free editor: Clipchamp, FilmCraft, or CapCut</li>
-              <li>Stitch the five Google Flow clips in scene order (1 to 5)</li>
-              <li>Sync the voiceover and add your <strong>Text on Screen (B)</strong> captions, then export</li>
-            </ol>
-            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1.5 text-xs">
-              <div class="font-extrabold uppercase text-amber-800 dark:text-amber-300">Class Settings (Default)</div>
-              <div>• Tool 1: <strong>ElevenLabs (free · elevenlabs.io)</strong></div>
-              <div>• Tool 2: <strong>Clipchamp, FilmCraft or CapCut (free)</strong></div>
-              <div>• Voice speed: <strong>0.7x</strong></div>
-              <div>• Consistency: <strong>Same voice for all scenes</strong></div>
-              <div>• Export: <strong>Vertical 9:16, about 50 seconds</strong></div>
+          <details open class="collapsible-guide m3-card p-5 space-y-4">
+            <summary class="flex items-center justify-between gap-2 select-none">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                Run These Steps (Voiceover, Stitch, Sync, Export)
+              </h3>
+              <i data-lucide="chevron-down" class="collapsible-chevron w-4 h-4 text-slate-400 shrink-0"></i>
+            </summary>
+            <div class="space-y-4 pt-2">
+              <ol class="space-y-2 text-sm text-slate-700 dark:text-slate-300 font-medium list-decimal list-inside">
+                <li>Copy your 5 <strong>Voiceover (A)</strong> lines from your Task 3 thread reply into <strong>elevenlabs.io</strong> and download the MP3</li>
+                <li>Pick a free editor: Clipchamp, FilmCraft, or CapCut</li>
+                <li>Stitch the five Google Flow clips in scene order (1 to 5)</li>
+                <li>Sync the voiceover and add your <strong>Text on Screen (B)</strong> captions, then export</li>
+              </ol>
+              <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1.5 text-xs">
+                <div class="font-extrabold uppercase text-amber-800 dark:text-amber-300">Class Settings (Default)</div>
+                <div>• Tool 1: <strong>ElevenLabs (free · elevenlabs.io)</strong></div>
+                <div>• Tool 2: <strong>Clipchamp, FilmCraft or CapCut (free)</strong></div>
+                <div>• Voice speed: <strong>0.7x</strong></div>
+                <div>• Consistency: <strong>Same voice for all scenes</strong></div>
+                <div>• Export: <strong>Vertical 9:16, about 50 seconds</strong></div>
+              </div>
             </div>
-          </div>
+          </details>
 
           <!-- Interactive Voice Option Selector -->
           <div class="m3-card p-5 space-y-3">
@@ -1189,203 +1278,33 @@
           </div>
         </div>
       </section>
-    </div>
 
-    <!-- ==========================================
-         TAB 4: SAVING YOUR OUTPUTS & DELIVERABLES
-    =========================================== -->
-    <div id="tab-deliverables" role="tabpanel" aria-labelledby="tab-nav-deliverables" class="tab-panel hidden space-y-10">
-
-      <!-- Reminder: Saving Your Outputs -->
-      <section aria-labelledby="heading-saving" class="m3-card-elevated p-6 sm:p-8 space-y-6">
-        <div class="space-y-2 border-b border-slate-700/20 pb-5">
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-600 text-white">
-            Output Management & Organization
-          </span>
-          <h2 id="heading-saving" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white pt-1">
-            Reminder: Saving Your Outputs
-          </h2>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-            Save every screenshot for Energizer and Task activities in both places — then organize them by activity.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="m3-card p-5 space-y-2">
-            <span class="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-heading font-extrabold text-sm flex items-center justify-center">1</span>
-            <h3 class="font-bold text-slate-900 dark:text-white">Save on Windows</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Create a dedicated project folder on your computer and save all screenshots there.
-            </p>
-          </div>
-          <div class="m3-card p-5 space-y-2">
-            <span class="w-8 h-8 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 font-heading font-extrabold text-sm flex items-center justify-center">2</span>
-            <h3 class="font-bold text-slate-900 dark:text-white">Save on Google Drive</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Create the same folder on your Google Drive and upload the screenshots.
-            </p>
-          </div>
-          <div class="m3-card p-5 space-y-2">
-            <span class="w-8 h-8 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-heading font-extrabold text-sm flex items-center justify-center">3</span>
-            <h3 class="font-bold text-slate-900 dark:text-white">Add sub tabs in Google Docs</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Create the main tab in Google Docs, then create a subtab for each activity.
-            </p>
-          </div>
-          <div class="m3-card p-5 space-y-2">
-            <span class="w-8 h-8 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 font-heading font-extrabold text-sm flex items-center justify-center">4</span>
-            <h3 class="font-bold text-slate-900 dark:text-white">Email your outputs</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Send every activity's outputs by email — output files plus screenshots of the energizer and task activities.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7-Task Deliverable Summary & Checklist -->
-      <section aria-labelledby="heading-task-summary" class="m3-card-elevated p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700/20 pb-5">
-          <div>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-teal-600 text-white">
-              Session Deliverables
-            </span>
-            <h3 id="heading-task-summary" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5">
-              7-Task Deliverable Reference
-            </h3>
-          </div>
-          <button type="button" onclick="document.getElementById('btn-export-all').click()" class="m3-pill px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 self-start sm:self-auto shadow-md shadow-indigo-600/20">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Download Complete Task Workbook (.txt)</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
-          <div class="m3-card p-4 space-y-1.5">
-            <div class="font-extrabold text-indigo-600 dark:text-indigo-400">Task 1 · Positive Prompting</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">Screenshot of your positive prompt and the generated image (Version A), saved in your project folder (computer and Google Drive).</p>
-          </div>
-          <div class="m3-card p-4 space-y-1.5">
-            <div class="font-extrabold text-rose-600 dark:text-rose-400">Task 2 · Positive & Negative Prompts</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">Version A and Version B screenshots, side by side.</p>
-          </div>
-          <div class="m3-card p-4 space-y-1.5">
-            <div class="font-extrabold text-indigo-600 dark:text-indigo-400">Task 3 · 50-Second Video Script</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">Screenshot of your full 5-scene custom video script with timecodes (0–50 seconds).</p>
-          </div>
-          <div class="m3-card p-4 space-y-1.5">
-            <div class="font-extrabold text-teal-600 dark:text-teal-400">Task 4 · Prompt Tweaking (JSON)</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">Screenshot of the full numbered standalone 6-field JSON output (1. to 5.) from your AI Tool thread.</p>
-          </div>
-          <div class="m3-card p-4 space-y-1.5">
-            <div class="font-extrabold text-teal-600 dark:text-teal-400">Task 5 · Text to Image</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">Screenshots of all five consistent-character scene images generated from your Task 3 prompts, with the negative prompt visible for Scene 1.</p>
-          </div>
-          <div class="m3-card p-4 space-y-1.5">
-            <div class="font-extrabold text-indigo-600 dark:text-indigo-400">Task 6 · Image to Video (Google Flow)</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">The five exported 10-second clips generated from your Task 4 JSON blocks, plus a prompt screenshot.</p>
-          </div>
-          <div class="m3-card p-4 space-y-1.5 md:col-span-2 lg:col-span-3">
-            <div class="font-extrabold text-amber-600 dark:text-amber-400">Task 7 · Video to Voiceover (ElevenLabs + Clipchamp, FilmCraft or CapCut)</div>
-            <p class="text-slate-600 dark:text-slate-300 text-xs">The finished vertical (9:16) video (~50 seconds) with free ElevenLabs voiceover (0.7x speed, same voice across all scenes) stitched and synced in Clipchamp, FilmCraft, or CapCut.</p>
-          </div>
-        </div>
-      </section>
+      <!-- Bottom Section Navigation -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-700/15">
+        <button type="button" onclick="window.switchTab('tasks-1-3')" class="m3-pill px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm border border-slate-700/20 flex items-center gap-2">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to Tasks 1–3</span>
+        </button>
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          Need to export, share, back up, or print? Use <strong>Actions ▾</strong> in the top bar.
+        </span>
+      </div>
     </div>
   </main>
 
-  <!-- 5-Scene Structure Blueprint Modal (Generic) -->
-  <div id="script-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-700/50 rounded-3xl p-6 sm:p-8 space-y-6 text-slate-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-            Freestyle Storytelling Blueprint
-          </span>
-          <h3 id="modal-title" class="text-xl font-bold text-white mt-1">
-            50-Second Cinematic Video Structure (5 Scenes · 10s Each)
-          </h3>
-        </div>
-        <button type="button" id="btn-close-modal" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white" aria-label="Close modal">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
+  <!-- Hidden file input for Import JSON Backup (triggered from Header Actions menu) -->
+  <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" />
 
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Every scene generated by your AI Tool in Task 3 follows this 5-beat storytelling arc and outputs four reusable pieces: <strong>A. Voiceover (12–20 words)</strong>, <strong>B. Text on Screen (ALL CAPS, ≤8 words)</strong>, <strong>C. Text to Image Prompt</strong>, and <strong>D. Negative Prompt</strong>.
-      </p>
+  <!-- Framer Motion Overlays Mount (Modals, Toast Notification, Offline Indicator) -->
+  <div id="studio-overlays-root"></div>
 
-      <div class="space-y-3 text-xs sm:text-sm">
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-          <div class="font-bold text-indigo-400">SCENE 1 · HOOK (0 to 10 sec) · Medium Shot</div>
-          <p class="text-slate-300">Establish your chosen setting, introduce your character exactly as built in Task 1 & 2, and open with a scroll-stopping hook.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-          <div class="font-bold text-teal-400">SCENE 2 · CONTEXT (10 to 20 sec) · Focused Detail</div>
-          <p class="text-slate-300">Show the character's daily routine, goal, or central conflict through a closer visual detail.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-          <div class="font-bold text-indigo-400">SCENE 3 · RE-HOOK (20 to 30 sec) · Movement / Traversal</div>
-          <p class="text-slate-300">Introduce a turning point, obstacle, surprise twist, or shift in perspective to hold attention mid-video.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-          <div class="font-bold text-amber-400">SCENE 4 · VALUE (30 to 40 sec) · Intimate Close-Up</div>
-          <p class="text-slate-300">Reveal the deeper meaning, emotional realization, or core takeaway of your story.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
-          <div class="font-bold text-teal-400">SCENE 5 · REWARD (40 to 50 sec) · Wide Atmospheric Shot</div>
-          <p class="text-slate-300">Resolve the story with your chosen outcome—triumphant, unexpected, reflective, or open-ended—and a memorable final line.</p>
-        </div>
-      </div>
-
-      <div class="flex justify-end pt-2 border-t border-slate-800">
-        <button type="button" id="btn-modal-done" class="m3-pill px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm">
-          Got It
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Reset Session Confirmation Modal -->
-  <div id="reset-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
-    <div class="relative w-full max-w-md bg-slate-900 border border-slate-700/50 rounded-3xl p-6 space-y-5 text-slate-100 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          </div>
-          <h3 id="reset-modal-title" class="text-lg font-bold text-white">
-            Reset Session?
-          </h3>
-        </div>
-        <button type="button" id="btn-close-reset-modal" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white" aria-label="Close reset dialog">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        This clears your auto-saved freestyle inputs, custom negative exclusions, story direction, and task/frame/clip checkboxes back to starter defaults. Your color theme stays unchanged.
-      </p>
-      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
-        <button type="button" id="btn-cancel-reset-modal" class="m3-pill px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">
-          Cancel
-        </button>
-        <button type="button" id="btn-confirm-reset-session" class="m3-pill px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm">
-          Reset Everything
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification Pill -->
-  <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
-    <div class="px-5 py-3 rounded-full bg-slate-900 dark:bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2 border border-white/15">
-      <i data-lucide="check-circle" class="w-4 h-4 text-teal-300"></i>
-      <span id="toast-message">Copied to clipboard!</span>
-    </div>
-  </div>
+  <!-- Firebase Auth Gate, Classroom Banners & Instructor Control Panel Mount -->
+  <div id="studio-classroom-root"></div>
 
   <script>
     // --- CORE CONSTANTS & LIVE SYNC MAPS ---
-    const STORAGE_KEY = 'pes_studio_session_v1';
+    const LEGACY_STORAGE_KEY = 'pes_studio_session_v1';
+    const UID_STORAGE_PREFIX = 'prompt_studio_session_v1_';
 
     const STORY_OUTCOME_PRESETS = [
       {
@@ -1432,6 +1351,19 @@
       'text', 'voiceover', 'speaking', 'talking', 'lip movement'
     ];
 
+    // --- ART STYLE -> RECOMMENDED PALETTE AUTO-MATCH MAP ---
+    const STYLE_DEFAULT_PALETTE = {
+      'oil painting style': 'muted palette',
+      'watercolour': 'pastel',
+      'charcoal sketch': 'monochrome',
+      'cinematic photo': 'jewel tones',
+      'documentary photo': 'sun-bleached',
+      '3D render': 'warm earth tones',
+      'flat vector': 'jewel tones',
+      'anime': 'cool blue-grey',
+      'film noir': 'monochrome'
+    };
+
     // --- TASK 1 -> TASK 2 AUTOMATIC OPPOSITE MIRROR MAPS ---
     const TASK1_OPPOSITE_MAP = {
       style: {
@@ -1446,7 +1378,7 @@
         'film noir': ['bright pastel colors', 'cartoon', 'anime', 'cheerful daylight']
       },
       palette: {
-        'muted palette': [],
+        'muted palette': ['neon colors', 'garish high saturation', 'candy pop colors'],
         'warm earth tones': ['icy cold blue tones', 'neon colors', 'sterile monochrome'],
         'cool blue-grey': ['warm orange tint', 'vibrant tropical colors', 'golden sepia'],
         'monochrome': ['multicolored', 'vibrant colors', 'pastel rainbow tones'],
@@ -1455,7 +1387,7 @@
         'sun-bleached': ['dark moody shadows', 'heavy contrast', 'deep neon saturation']
       },
       lighting: {
-        'Rembrandt lighting': [],
+        'Rembrandt lighting': ['flat even lighting', 'harsh studio flash', 'washed-out shadows'],
         'golden hour backlight': ['cold fluorescent light', 'harsh overhead midday glare'],
         'soft window light': ['harsh direct sunlight', 'neon club lighting', 'hard flash shadows'],
         'harsh midday sun': ['dim twilight', 'soft moody shadows', 'dark overcast sky'],
@@ -1465,13 +1397,13 @@
       },
       lens: {
         '24mm wide': ['tight telephoto crop', 'compressed background'],
-        '35mm lens': [],
+        '35mm lens': ['extreme telephoto compression', 'distorted macro closeup'],
         '50mm': ['extreme wide-angle distortion', 'macro closeup'],
         '85mm portrait': ['wide-angle distortion', 'distant full-landscape shot'],
         '135mm compressed': ['wide-angle distortion', 'expansive wide view']
       },
       accent: {
-        'shallow depth of field, warm rim light': [],
+        'shallow depth of field, warm rim light': ['everything in sharp focus', 'cold blue rim light'],
         'cool rim light': ['warm orange rim light', 'harsh yellow tint'],
         'lens flare': ['flat sterile lighting', 'dull shadowless light'],
         'volumetric fog': ['crystal-clear dry air', 'zero haze'],
@@ -1479,15 +1411,151 @@
       }
     };
 
-    const STARTER_TASK1_PRESET = {
-      subject: 'A weathered older traveler in a heavy wool coat and knit cap, gazing out toward the horizon',
-      setting: 'standing on a fog-covered coastal cliff at dawn',
-      style: 'oil painting style',
-      palette: 'muted palette',
-      lighting: 'Rembrandt lighting',
-      lens: '35mm lens',
-      accent: 'shallow depth of field, warm rim light'
-    };
+    const GENRE_STARTERS = [
+      {
+        id: 'lighthouse-keeper',
+        title: 'Lighthouse Keeper',
+        tag: 'Oil Painting · Muted',
+        preset: {
+          subject: 'A weathered older lighthouse keeper in a heavy wool coat and knit cap, gazing out to sea',
+          setting: 'standing on a fog-covered cliff at dawn',
+          subjectGender: 'male',
+          style: 'oil painting style',
+          palette: 'muted palette',
+          lighting: 'Rembrandt lighting',
+          lens: '35mm lens',
+          accent: 'shallow depth of field, warm rim light'
+        }
+      },
+      {
+        id: 'cyberpunk-chef',
+        title: 'Cyberpunk Street Chef',
+        tag: 'Cinematic Photo · Jewel Tones',
+        preset: {
+          subject: 'A focused young street chef in a dark utility apron tossing steaming noodles over a glowing wok',
+          setting: 'inside a rain-soaked neon night market alley at midnight',
+          subjectGender: 'male',
+          style: 'cinematic photo',
+          palette: 'jewel tones',
+          lighting: 'neon night',
+          lens: '50mm',
+          accent: 'volumetric fog'
+        }
+      },
+      {
+        id: 'botanical-watercolor',
+        title: 'Botanical Illustrator',
+        tag: 'Watercolour · Pastel',
+        preset: {
+          subject: 'A serene botanist in a linen shirt sketching wild orchids in a leather notebook',
+          setting: 'inside a sunlit glass greenhouse filled with morning mist',
+          subjectGender: 'female',
+          style: 'watercolour',
+          palette: 'pastel',
+          lighting: 'soft window light',
+          lens: '85mm portrait',
+          accent: 'soft haze'
+        }
+      },
+      {
+        id: 'violin-luthier',
+        title: 'Master Violin Maker',
+        tag: 'Charcoal Sketch · Monochrome',
+        preset: {
+          subject: 'An absorbed older luthier with rolled sleeves carving a spruce violin top at a wooden bench',
+          setting: 'inside a quiet sunlit workshop dusted with fine wood shavings',
+          subjectGender: 'male',
+          style: 'charcoal sketch',
+          palette: 'monochrome',
+          lighting: 'soft window light',
+          lens: '50mm',
+          accent: 'soft haze'
+        }
+      },
+      {
+        id: 'flower-market',
+        title: 'Morning Flower Market',
+        tag: 'Documentary Photo · Sun-Bleached',
+        preset: {
+          subject: 'A smiling florist in a faded canvas apron wrapping fresh marigolds in brown kraft paper',
+          setting: 'at a bustling open-air street market at sunrise',
+          subjectGender: 'female',
+          style: 'documentary photo',
+          palette: 'sun-bleached',
+          lighting: 'golden hour backlight',
+          lens: '35mm lens',
+          accent: 'lens flare'
+        }
+      },
+      {
+        id: 'product-shot',
+        title: 'Minimalist Product Shot',
+        tag: '3D Render · Warm Earth',
+        preset: {
+          subject: 'A frosted amber glass cold-brew coffee bottle resting on wet volcanic basalt stone with condensation droplets',
+          setting: 'on a calm minimal studio tabletop at sunrise',
+          subjectGender: 'neutral',
+          style: '3D render',
+          palette: 'warm earth tones',
+          lighting: 'golden hour backlight',
+          lens: '85mm portrait',
+          accent: 'shallow depth of field, warm rim light'
+        }
+      },
+      {
+        id: 'editorial-architect',
+        title: 'Editorial Architect',
+        tag: 'Flat Vector · Jewel Tones',
+        preset: {
+          subject: 'A confident young architect holding rolled blueprints and pointing toward a geometric skyline',
+          setting: 'standing on a calm minimalist rooftop terrace in clear afternoon light',
+          subjectGender: 'female',
+          style: 'flat vector',
+          palette: 'jewel tones',
+          lighting: 'overcast diffused',
+          lens: '24mm wide',
+          accent: 'soft haze'
+        }
+      },
+      {
+        id: 'anime-explorer',
+        title: 'Anime Forest Explorer',
+        tag: 'Anime · Cool Blue-Grey',
+        preset: {
+          subject: 'A determined young explorer with a canvas backpack holding a brass compass and glancing upward',
+          setting: 'walking through an ancient mossy cedar forest at twilight',
+          subjectGender: 'female',
+          style: 'anime',
+          palette: 'cool blue-grey',
+          lighting: 'overcast diffused',
+          lens: '24mm wide',
+          accent: 'volumetric fog'
+        }
+      },
+      {
+        id: 'noir-detective',
+        title: 'Midnight Noir Detective',
+        tag: 'Film Noir · Monochrome',
+        preset: {
+          subject: 'A solemn investigator in a wool trench coat holding a brass pocket watch under a flickering lamp',
+          setting: 'on a wet cobblestone alley wrapped in midnight fog',
+          subjectGender: 'male',
+          style: 'film noir',
+          palette: 'monochrome',
+          lighting: 'Rembrandt lighting',
+          lens: '85mm portrait',
+          accent: 'volumetric fog'
+        }
+      }
+    ];
+
+    const STARTER_TASK1_PRESET = { ...GENRE_STARTERS[0].preset, paletteOverride: false };
+
+    const SUBJECT_GENDER_OPTIONS = [
+      { value: 'male', label: 'Male' },
+      { value: 'female', label: 'Female' },
+      { value: 'neutral', label: 'Neutral / Object' }
+    ];
 
     // --- APPLICATION STATE ---
     const state = {
@@ -1545,14 +1613,28 @@
         }
       };
 
-      const isFemale = /\b(woman|female|girl|lady|mother|grandmother|she|her)\b/.test(subjectText);
+      const explicitGender = t1.subjectGender || 'neutral';
+      const textIsFemale = /\b(woman|female|girl|lady|mother|grandmother|she|her)\b/.test(subjectText);
+      const textIsMale = /\b(man|male|boy|gentleman|father|grandfather|he|him|his)\b/.test(subjectText);
+      const isFemale = explicitGender === 'female' || (explicitGender === 'neutral' && textIsFemale);
+      const isMale = explicitGender === 'male' || (explicitGender === 'neutral' && !textIsFemale && textIsMale);
+
+      // Explicit or inferred gender opposites
+      if (isMale) {
+        addUnique(subjectOpposites, 'female subject');
+        addUnique(subjectOpposites, 'woman');
+      } else if (isFemale) {
+        addUnique(subjectOpposites, 'male subject');
+        addUnique(subjectOpposites, 'man');
+        addUnique(subjectOpposites, 'bearded man');
+      }
 
       // Subject age & grooming
       if (/\b(weathered|older|elderly|aged|senior|old|wrinkled)\b/.test(subjectText)) {
-        addUnique(subjectOpposites, isFemale ? 'young woman' : 'young man');
-        addUnique(subjectOpposites, isFemale ? 'flawless youthful skin' : 'clean-shaven');
+        addUnique(subjectOpposites, isFemale ? 'young woman' : isMale ? 'young man' : 'young person');
+        addUnique(subjectOpposites, isFemale ? 'flawless youthful skin' : isMale ? 'clean-shaven' : 'flawless youthful skin');
       } else if (/\b(young|youthful|teen|boy|girl|child|kid)\b/.test(subjectText)) {
-        addUnique(subjectOpposites, 'elderly');
+        addUnique(subjectOpposites, isFemale ? 'elderly woman' : isMale ? 'elderly man' : 'elderly');
         addUnique(subjectOpposites, 'wrinkled aged face');
       }
 
@@ -1560,10 +1642,6 @@
         addUnique(subjectOpposites, 'clean-shaven');
       } else if (/\b(clean-shaven|smooth-faced)\b/.test(subjectText)) {
         addUnique(subjectOpposites, 'heavy beard');
-      }
-
-      if (isFemale) {
-        addUnique(subjectOpposites, 'bearded man');
       }
 
       // Subject wardrobe
@@ -1666,20 +1744,38 @@
       };
     }
 
-    // --- CLIPBOARD & TOAST ---
-    function copyTextToClipboard(text, label = 'Copied to clipboard!') {
+    // --- CLIPBOARD, FRAMER MOTION FEEDBACK & TOAST ---
+    function flashCopyButton(btn) {
+      if (!btn) return;
+      if (!btn.dataset.origHtml) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn.classList.add('!bg-emerald-600', '!text-white', '!border-emerald-500');
+      btn.innerHTML = '<span>✓ Copied!</span>';
+      if (window.studioMotion) window.studioMotion.pulseSuccess(btn);
+      btn._copyTimer = setTimeout(() => {
+        btn.classList.remove('!bg-emerald-600', '!text-white', '!border-emerald-500');
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+        if (window.lucide) window.lucide.createIcons({ root: btn });
+      }, 1800);
+    }
+
+    function copyTextToClipboard(text, label = 'Copied to clipboard!', triggerBtn = null) {
+      const onSuccess = () => {
+        showToast(label);
+        flashCopyButton(triggerBtn);
+      };
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(label);
-        }).catch(() => {
-          fallbackCopyText(text, label);
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+          fallbackCopyText(text, label, triggerBtn);
         });
       } else {
-        fallbackCopyText(text, label);
+        fallbackCopyText(text, label, triggerBtn);
       }
     }
 
-    function fallbackCopyText(text, label) {
+    function fallbackCopyText(text, label, triggerBtn = null) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -1689,147 +1785,186 @@
       try {
         document.execCommand('copy');
         showToast(label);
+        flashCopyButton(triggerBtn);
       } catch (err) {
         showToast('Please copy manually.');
       }
       document.body.removeChild(textarea);
     }
 
-    let toastTimer = null;
     function showToast(message) {
-      const toast = document.getElementById('toast-notification');
-      const msgEl = document.getElementById('toast-message');
-      msgEl.textContent = message;
-      toast.classList.remove('opacity-0', 'translate-y-4');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-4');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2600);
+      window.dispatchEvent(new CustomEvent('studio:toast', { detail: { message } }));
     }
 
     let isHydrating = true;
     let currentActiveTab = 'lesson';
+    let activeAccountUid = null;
+    let pendingHashSession = null;
 
-    // --- LOCALSTORAGE AUTO-SAVE & RESTORE ---
-    function saveSessionState() {
-      if (isHydrating) return;
-      try {
-        const taskChecks = {};
+    // --- SESSION SERIALIZATION, LOCALSTORAGE, SHARE LINK & JSON BACKUP ---
+    function buildSessionPayload() {
+      const taskChecks = {};
+      document.querySelectorAll('.task-checkbox').forEach(chk => {
+        const key = chk.getAttribute('data-task-check');
+        if (key) taskChecks[key] = chk.checked;
+      });
+
+      const subChecks = {};
+      document.querySelectorAll('.sub-task-checkbox').forEach(chk => {
+        const key = chk.getAttribute('data-sub-check');
+        if (key) subChecks[key] = chk.checked;
+      });
+
+      return {
+        version: 1,
+        activeTab: currentActiveTab,
+        anatomy: {
+          persona: document.getElementById('anat-persona').value,
+          task: document.getElementById('anat-task').value,
+          limits: document.getElementById('anat-limits').value,
+          format: document.getElementById('anat-format').value
+        },
+        task1: { ...state.task1 },
+        task2: {
+          mandatoryDisabled: [...state.task2.mandatoryDisabled],
+          autoMirrorDisabled: [...state.task2.autoMirrorDisabled],
+          manualExtras: [...state.task2.manualExtras]
+        },
+        task3: {
+          hookStyle: state.task3.hookStyle,
+          tone: state.task3.tone,
+          storyDirection: state.task3.storyDirection,
+          isCustomPrompt: state.task3.isCustomPrompt
+        },
+        task7: { ...state.task7 },
+        taskChecks,
+        subChecks
+      };
+    }
+
+    function applySessionPayload(saved) {
+      if (!saved || typeof saved !== 'object') return false;
+
+      if (saved.anatomy) {
+        if (typeof saved.anatomy.persona === 'string') document.getElementById('anat-persona').value = saved.anatomy.persona;
+        if (typeof saved.anatomy.task === 'string') document.getElementById('anat-task').value = saved.anatomy.task;
+        if (typeof saved.anatomy.limits === 'string') document.getElementById('anat-limits').value = saved.anatomy.limits;
+        if (typeof saved.anatomy.format === 'string') document.getElementById('anat-format').value = saved.anatomy.format;
+      }
+
+      if (saved.task1) {
+        ['subject', 'setting', 'style', 'palette', 'lighting', 'lens', 'accent'].forEach(k => {
+          if (typeof saved.task1[k] === 'string') state.task1[k] = saved.task1[k];
+        });
+        if (['male', 'female', 'neutral'].includes(saved.task1.subjectGender)) {
+          state.task1.subjectGender = saved.task1.subjectGender;
+        }
+        if (typeof saved.task1.paletteOverride === 'boolean') {
+          state.task1.paletteOverride = saved.task1.paletteOverride;
+        } else {
+          const matchedPalette = STYLE_DEFAULT_PALETTE[state.task1.style];
+          state.task1.paletteOverride = Boolean(matchedPalette && state.task1.palette !== matchedPalette);
+        }
+        document.getElementById('t1-subject').value = state.task1.subject;
+        document.getElementById('t1-setting').value = state.task1.setting;
+      }
+
+      if (saved.task2) {
+        if (Array.isArray(saved.task2.mandatoryDisabled)) state.task2.mandatoryDisabled = saved.task2.mandatoryDisabled;
+        if (Array.isArray(saved.task2.autoMirrorDisabled)) state.task2.autoMirrorDisabled = saved.task2.autoMirrorDisabled;
+        if (Array.isArray(saved.task2.manualExtras)) state.task2.manualExtras = saved.task2.manualExtras;
+      }
+
+      if (saved.task3) {
+        if (typeof saved.task3.hookStyle === 'string') state.task3.hookStyle = saved.task3.hookStyle;
+        if (typeof saved.task3.tone === 'string') state.task3.tone = saved.task3.tone;
+        if (typeof saved.task3.storyDirection === 'string') state.task3.storyDirection = saved.task3.storyDirection;
+        if (typeof saved.task3.isCustomPrompt === 'boolean') state.task3.isCustomPrompt = saved.task3.isCustomPrompt;
+        document.getElementById('t3-story-direction').value = state.task3.storyDirection;
+      }
+
+      if (saved.task7) {
+        if (typeof saved.task7.activeVoice === 'string') state.task7.activeVoice = saved.task7.activeVoice;
+        if (typeof saved.task7.activeSpeed === 'string') state.task7.activeSpeed = saved.task7.activeSpeed;
+      }
+
+      if (saved.taskChecks && typeof saved.taskChecks === 'object') {
         document.querySelectorAll('.task-checkbox').forEach(chk => {
           const key = chk.getAttribute('data-task-check');
-          if (key) taskChecks[key] = chk.checked;
+          if (key && typeof saved.taskChecks[key] === 'boolean') {
+            chk.checked = saved.taskChecks[key];
+          }
         });
+      }
 
-        const subChecks = {};
+      if (saved.subChecks && typeof saved.subChecks === 'object') {
         document.querySelectorAll('.sub-task-checkbox').forEach(chk => {
           const key = chk.getAttribute('data-sub-check');
-          if (key) subChecks[key] = chk.checked;
+          if (key && typeof saved.subChecks[key] === 'boolean') {
+            chk.checked = saved.subChecks[key];
+          }
         });
+      }
 
-        const payload = {
-          activeTab: currentActiveTab,
-          anatomy: {
-            persona: document.getElementById('anat-persona').value,
-            task: document.getElementById('anat-task').value,
-            limits: document.getElementById('anat-limits').value,
-            format: document.getElementById('anat-format').value
-          },
-          task1: { ...state.task1 },
-          task2: {
-            mandatoryDisabled: [...state.task2.mandatoryDisabled],
-            autoMirrorDisabled: [...state.task2.autoMirrorDisabled],
-            manualExtras: [...state.task2.manualExtras]
-          },
-          task3: {
-            hookStyle: state.task3.hookStyle,
-            tone: state.task3.tone,
-            storyDirection: state.task3.storyDirection,
-            isCustomPrompt: state.task3.isCustomPrompt
-          },
-          task7: { ...state.task7 },
-          taskChecks,
-          subChecks
-        };
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {}
+      if (typeof saved.activeTab === 'string') {
+        const validTabs = ['lesson', 'tasks-1-3', 'tasks-4-7'];
+        currentActiveTab = validTabs.includes(saved.activeTab) ? saved.activeTab : 'lesson';
+      }
+      return true;
     }
 
-    function loadSessionState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!saved || typeof saved !== 'object') return;
+    window.getStudioSessionSnapshot = buildSessionPayload;
 
-        if (saved.anatomy) {
-          if (typeof saved.anatomy.persona === 'string') document.getElementById('anat-persona').value = saved.anatomy.persona;
-          if (typeof saved.anatomy.task === 'string') document.getElementById('anat-task').value = saved.anatomy.task;
-          if (typeof saved.anatomy.limits === 'string') document.getElementById('anat-limits').value = saved.anatomy.limits;
-          if (typeof saved.anatomy.format === 'string') document.getElementById('anat-format').value = saved.anatomy.format;
-        }
-
-        if (saved.task1) {
-          ['subject', 'setting', 'style', 'palette', 'lighting', 'lens', 'accent'].forEach(k => {
-            if (typeof saved.task1[k] === 'string') state.task1[k] = saved.task1[k];
-          });
-          document.getElementById('t1-subject').value = state.task1.subject;
-          document.getElementById('t1-setting').value = state.task1.setting;
-        }
-
-        if (saved.task2) {
-          if (Array.isArray(saved.task2.mandatoryDisabled)) state.task2.mandatoryDisabled = saved.task2.mandatoryDisabled;
-          if (Array.isArray(saved.task2.autoMirrorDisabled)) state.task2.autoMirrorDisabled = saved.task2.autoMirrorDisabled;
-          if (Array.isArray(saved.task2.manualExtras)) state.task2.manualExtras = saved.task2.manualExtras;
-        }
-
-        if (saved.task3) {
-          if (typeof saved.task3.hookStyle === 'string') state.task3.hookStyle = saved.task3.hookStyle;
-          if (typeof saved.task3.tone === 'string') state.task3.tone = saved.task3.tone;
-          if (typeof saved.task3.storyDirection === 'string') state.task3.storyDirection = saved.task3.storyDirection;
-          if (typeof saved.task3.isCustomPrompt === 'boolean') state.task3.isCustomPrompt = saved.task3.isCustomPrompt;
-          document.getElementById('t3-story-direction').value = state.task3.storyDirection;
-        }
-
-        if (saved.task7) {
-          if (typeof saved.task7.activeVoice === 'string') state.task7.activeVoice = saved.task7.activeVoice;
-          if (typeof saved.task7.activeSpeed === 'string') state.task7.activeSpeed = saved.task7.activeSpeed;
-        }
-
-        if (saved.taskChecks && typeof saved.taskChecks === 'object') {
-          document.querySelectorAll('.task-checkbox').forEach(chk => {
-            const key = chk.getAttribute('data-task-check');
-            if (key && typeof saved.taskChecks[key] === 'boolean') {
-              chk.checked = saved.taskChecks[key];
-            }
-          });
-        }
-
-        if (saved.subChecks && typeof saved.subChecks === 'object') {
-          document.querySelectorAll('.sub-task-checkbox').forEach(chk => {
-            const key = chk.getAttribute('data-sub-check');
-            if (key && typeof saved.subChecks[key] === 'boolean') {
-              chk.checked = saved.subChecks[key];
-            }
-          });
-        }
-
-        if (typeof saved.activeTab === 'string') {
-          currentActiveTab = saved.activeTab;
-        }
-      } catch (e) {}
+    function saveSessionState(immediate = false) {
+      if (isHydrating) return;
+      const payload = buildSessionPayload();
+      if (activeAccountUid) {
+        try {
+          localStorage.setItem(`${UID_STORAGE_PREFIX}${activeAccountUid}`, JSON.stringify(payload));
+        } catch (e) {}
+      }
+      window.dispatchEvent(new CustomEvent('studio:session-dirty', {
+        detail: { payload, immediate: Boolean(immediate) }
+      }));
     }
 
-    function resetSessionState() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
+    function encodeSharePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let binary = '';
+      bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
 
+    function decodeSharePayload(encoded) {
+      const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function extractSessionFromHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#session=')) return null;
+        const encoded = hash.slice('#session='.length);
+        if (!encoded) return null;
+        const decoded = decodeSharePayload(encoded);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        return decoded;
+      } catch (e) {}
+      return null;
+    }
+
+    function resetWorkspaceToDefaults(silent = true) {
+      const prevHydrating = isHydrating;
       isHydrating = true;
       ['anat-persona', 'anat-task', 'anat-limits', 'anat-format'].forEach(id => {
-        document.getElementById(id).value = '';
+        const el = document.getElementById(id);
+        if (el) el.value = '';
       });
 
       state.task1 = { ...STARTER_TASK1_PRESET };
@@ -1854,6 +1989,8 @@
         chk.checked = false;
       });
 
+      currentActiveTab = 'lesson';
+      renderGenreGallery();
       renderTask1Pills();
       updateTask1And2Outputs();
       renderTask3Options();
@@ -1861,30 +1998,54 @@
       renderTask7Interactive();
       updateAnatomyBuilder();
       updateProgressCount();
-      isHydrating = false;
-
+      updateSubTrackers();
       switchTab('lesson', false);
+
+      isHydrating = silent ? prevHydrating : false;
+    }
+
+    function resetSessionState() {
+      if (activeAccountUid) {
+        try {
+          localStorage.removeItem(`${UID_STORAGE_PREFIX}${activeAccountUid}`);
+        } catch (e) {}
+      }
+      resetWorkspaceToDefaults(false);
+      saveSessionState(true);
       showToast('Session reset to defaults!');
     }
 
-    // --- TAB SWITCHER ---
+    // --- TAB SWITCHER (FRAMER MOTION TRANSITIONS) ---
+    function syncHeaderState() {
+      const checks = document.querySelectorAll('.task-checkbox');
+      let completed = 0;
+      checks.forEach(ch => { if (ch.checked) completed++; });
+      window.dispatchEvent(new CustomEvent('studio:state', {
+        detail: {
+          activeTab: currentActiveTab,
+          completed,
+          total: checks.length
+        }
+      }));
+    }
+
     function switchTab(tabId, shouldScroll = true) {
-      currentActiveTab = tabId;
+      const validTabs = ['lesson', 'tasks-1-3', 'tasks-4-7'];
+      const safeTab = validTabs.includes(tabId) ? tabId : 'lesson';
+      currentActiveTab = safeTab;
+
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.add('hidden');
       });
-      const targetPanel = document.getElementById(`tab-${tabId}`);
-      if (targetPanel) targetPanel.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isSelected = btn.getAttribute('data-tab') === tabId;
-        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-        if (isSelected) {
-          btn.className = 'nav-tab m3-pill px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 bg-indigo-600 text-white shadow-sm';
-        } else {
-          btn.className = 'nav-tab m3-pill px-4 py-2 text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-700/20';
+      const targetPanel = document.getElementById(`tab-${safeTab}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        if (window.studioMotion) {
+          window.studioMotion.enterTabPanel(targetPanel);
         }
-      });
+      }
+
+      syncHeaderState();
       saveSessionState();
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1915,7 +2076,194 @@
     }
 
     // --- TASK 1 & TASK 2 LINKED RENDERING ---
+    function renderGenreGallery() {
+      const container = document.getElementById('t1-genre-gallery');
+      if (!container) return;
+      container.innerHTML = '';
+      GENRE_STARTERS.forEach(item => {
+        const isCurrent =
+          state.task1.subject === item.preset.subject &&
+          state.task1.setting === item.preset.setting &&
+          state.task1.style === item.preset.style;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isCurrent
+          ? 'm3-spring w-full text-left p-2.5 rounded-xl bg-indigo-600/15 dark:bg-indigo-500/20 border border-indigo-500/50 flex items-center justify-between gap-2'
+          : 'm3-spring w-full text-left p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 hover:bg-indigo-500/10 border border-slate-700/20 flex items-center justify-between gap-2';
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${item.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${item.tag}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+            isCurrent
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }">${isCurrent ? 'Active' : 'Load'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.task1 = { ...item.preset, paletteOverride: false };
+          document.getElementById('t1-subject').value = state.task1.subject;
+          document.getElementById('t1-setting').value = state.task1.setting;
+          state.task2.autoMirrorDisabled = [];
+          renderGenreGallery();
+          renderTask1Pills();
+          updateTask1And2Outputs();
+          showToast(`Loaded "${item.title}" (${item.preset.style}) across Tasks 1–4!`);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateTask1StrengthMeter() {
+      const subject = (state.task1.subject || '').trim();
+      const setting = (state.task1.setting || '').trim();
+      const styleLayers = [state.task1.style, state.task1.palette, state.task1.lighting, state.task1.lens, state.task1.accent].filter(Boolean);
+
+      const subjectWords = subject ? subject.split(/\s+/).length : 0;
+      const settingWords = setting ? setting.split(/\s+/).length : 0;
+
+      const checks = [
+        {
+          label: 'Specific Subject',
+          pass: subjectWords >= 4,
+          tip: 'Add concrete nouns and wardrobe/props to your Subject (e.g., age, clothing, or defining object).'
+        },
+        {
+          label: 'Action / Pose',
+          pass: /\b(\w+ing|stands|sits|holds|looks|gazes|walks|runs|pours|sketches|rests|leans|plays|smiles|watches)\b/i.test(subject),
+          tip: 'Include an active verb or pose in Subject (e.g., "gazing", "pouring", "sketching", "resting").'
+        },
+        {
+          label: 'Clear Setting',
+          pass: settingWords >= 3,
+          tip: 'Describe a specific location or environment in Setting (e.g., "rain-soaked market alley", "foggy coastal cliff").'
+        },
+        {
+          label: 'Time / Atmosphere',
+          pass: /\b(dawn|dusk|sunset|sunrise|twilight|midnight|night|morning|afternoon|midday|fog|mist|rain|storm|sunlit|snow|neon|calm|moody|quiet|studio)\b/i.test(setting),
+          tip: 'Name the time of day, weather, or mood in Setting (e.g., "at dawn", "morning mist", "at midnight").'
+        },
+        {
+          label: 'Camera & Style Stack',
+          pass: styleLayers.length >= 5,
+          tip: 'Select all 5 visual layers (Style, Palette, Lighting, Lens, Accent) for consistent look & feel.'
+        }
+      ];
+
+      const passedCount = checks.filter(c => c.pass).length;
+      const pct = Math.round((passedCount / checks.length) * 100);
+      const labelEl = document.getElementById('t1-strength-label');
+      const barEl = document.getElementById('t1-strength-bar');
+      const checksEl = document.getElementById('t1-strength-checks');
+      const tipEl = document.getElementById('t1-strength-tip');
+      if (!labelEl || !barEl || !checksEl || !tipEl) return;
+
+      let tierText = 'Needs Detail';
+      let badgeClasses = 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25';
+      let barClasses = 'bg-rose-500';
+      if (passedCount === 5) {
+        tierText = 'Production-Ready';
+        badgeClasses = 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/25';
+        barClasses = 'bg-teal-500';
+      } else if (passedCount >= 3) {
+        tierText = 'Good — Polish 1–2 Layers';
+        badgeClasses = 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/25';
+        barClasses = 'bg-amber-500';
+      }
+
+      labelEl.textContent = `${passedCount}/5 · ${tierText}`;
+      labelEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeClasses}`;
+      barEl.className = `h-full rounded-full ${barClasses}`;
+      if (window.studioMotion) {
+        window.studioMotion.animateBarWidth(barEl, pct);
+      } else {
+        barEl.style.width = `${pct}%`;
+      }
+
+      checksEl.innerHTML = checks.map(c => `
+        <span class="px-2 py-0.5 rounded-full font-bold border ${
+          c.pass
+            ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/25'
+            : 'bg-slate-200/80 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-700/20'
+        }">${c.pass ? '✓' : '○'} ${c.label}</span>
+      `).join('');
+
+      const firstMissing = checks.find(c => !c.pass);
+      tipEl.textContent = firstMissing
+        ? `Coaching tip: ${firstMissing.tip}`
+        : 'Strong brief: Subject, action, setting, atmosphere, and full camera/style stack are all locked in.';
+    }
+
+    function updatePaletteOverrideControls() {
+      const badgeEl = document.getElementById('t1-palette-sync-badge');
+      const btnEl = document.getElementById('btn-toggle-palette-override');
+      const labelEl = document.getElementById('btn-toggle-palette-override-label');
+      if (!badgeEl || !btnEl || !labelEl) return;
+
+      const recommendedPalette = STYLE_DEFAULT_PALETTE[state.task1.style] || state.task1.palette;
+      const isOverridden = Boolean(state.task1.paletteOverride);
+
+      if (isOverridden) {
+        badgeEl.textContent = 'Manual Override Active';
+        badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30';
+        btnEl.className = 'm3-pill px-2.5 py-1 text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 border border-amber-500/35 flex items-center gap-1.5';
+        labelEl.textContent = `Auto-Match (${recommendedPalette})`;
+      } else {
+        badgeEl.textContent = `Auto-matched to ${state.task1.style}`;
+        badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25';
+        btnEl.className = 'm3-pill px-2.5 py-1 text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/15 border border-slate-700/20 flex items-center gap-1.5';
+        labelEl.textContent = 'Override Palette';
+      }
+    }
+
+    function renderSubjectGenderPills() {
+      const current = state.task1.subjectGender || 'neutral';
+      const containers = ['t1-gender-pills', 't2-gender-pills'];
+      containers.forEach(containerId => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        SUBJECT_GENDER_OPTIONS.forEach(opt => {
+          const isSelected = current === opt.value;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isSelected
+            ? 'm3-pill px-3 py-1 text-xs font-bold bg-indigo-600 text-white shadow-sm'
+            : 'm3-pill px-3 py-1 text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-700/20';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            state.task1.subjectGender = opt.value;
+            renderSubjectGenderPills();
+            updateTask1And2Outputs();
+          });
+          el.appendChild(btn);
+        });
+      });
+
+      const t1Hint = document.getElementById('t1-gender-sync-hint');
+      if (t1Hint) {
+        t1Hint.textContent = current === 'male'
+          ? 'Male subject · Auto-excludes female opposites in Task 2'
+          : current === 'female'
+            ? 'Female subject · Auto-excludes male opposites in Task 2'
+            : 'Neutral / Object · No gender phrase added';
+      }
+
+      const t2Note = document.getElementById('t2-gender-mirror-note');
+      if (t2Note) {
+        t2Note.textContent = current === 'male'
+          ? 'Male selected → Auto-excludes: female subject, woman'
+          : current === 'female'
+            ? 'Female selected → Auto-excludes: male subject, man, bearded man'
+            : 'Neutral / Object selected → No automatic gender exclusions';
+      }
+    }
+
     function renderTask1Pills() {
+      renderSubjectGenderPills();
+
       const groups = [
         { containerId: 't1-style-pills', key: 'style', options: state.task1Options.styles },
         { containerId: 't1-palette-pills', key: 'palette', options: state.task1Options.palettes },
@@ -1924,25 +2272,55 @@
         { containerId: 't1-accent-pills', key: 'accent', options: state.task1Options.accents }
       ];
 
+      const recommendedPalette = STYLE_DEFAULT_PALETTE[state.task1.style];
+      const isPaletteOverridden = Boolean(state.task1.paletteOverride);
+
       groups.forEach(({ containerId, key, options }) => {
         const el = document.getElementById(containerId);
         el.innerHTML = '';
         options.forEach(opt => {
           const isSelected = state.task1[key] === opt;
+          const isAutoMatchedPalette = key === 'palette' && !isPaletteOverridden && isSelected && opt === recommendedPalette;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = isSelected
-            ? 'm3-pill px-3 py-1 text-xs font-bold bg-indigo-600 text-white shadow-sm'
-            : 'm3-pill px-3 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-700/20';
-          btn.textContent = opt;
+          if (isAutoMatchedPalette) {
+            btn.className = 'm3-pill px-3 py-1 text-xs font-bold bg-teal-600 text-white shadow-sm';
+            btn.textContent = `${opt} · Auto`;
+          } else if (isSelected) {
+            btn.className = 'm3-pill px-3 py-1 text-xs font-bold bg-indigo-600 text-white shadow-sm';
+            btn.textContent = opt;
+          } else {
+            btn.className = 'm3-pill px-3 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-700/20';
+            btn.textContent = opt;
+          }
           btn.addEventListener('click', () => {
-            state.task1[key] = opt;
+            if (key === 'style') {
+              state.task1.style = opt;
+              if (!state.task1.paletteOverride && STYLE_DEFAULT_PALETTE[opt]) {
+                state.task1.palette = STYLE_DEFAULT_PALETTE[opt];
+                const badgeEl = document.getElementById('t1-palette-sync-badge');
+                if (badgeEl && window.studioMotion) {
+                  window.studioMotion.pulseSuccess(badgeEl);
+                }
+              }
+            } else if (key === 'palette') {
+              state.task1.palette = opt;
+              if (!state.task1.paletteOverride && opt !== STYLE_DEFAULT_PALETTE[state.task1.style]) {
+                state.task1.paletteOverride = true;
+                showToast(`Palette overridden to "${opt}" (click Auto-Match to re-link).`);
+              }
+            } else {
+              state.task1[key] = opt;
+            }
+            renderGenreGallery();
             renderTask1Pills();
             updateTask1And2Outputs();
           });
           el.appendChild(btn);
         });
       });
+
+      updatePaletteOverrideControls();
     }
 
     function getTask1StylePhrase() {
@@ -1954,7 +2332,17 @@
       const subject = state.task1.subject || '[describe your character & action]';
       const setting = state.task1.setting || '[describe your setting, time & mood]';
       const stylePhrase = getTask1StylePhrase();
-      return `${subject}, ${setting}, ${stylePhrase}.`;
+      const gender = state.task1.subjectGender || 'neutral';
+      const lowerSubj = subject.toLowerCase();
+
+      let genderTag = '';
+      if (gender === 'male' && !/\b(male|man|boy|gentleman|father|grandfather)\b/.test(lowerSubj)) {
+        genderTag = 'male subject';
+      } else if (gender === 'female' && !/\b(female|woman|girl|lady|mother|grandmother)\b/.test(lowerSubj)) {
+        genderTag = 'female subject';
+      }
+
+      return [subject, genderTag, setting, stylePhrase].filter(Boolean).join(', ') + '.';
     }
 
     function getActiveTask2NegativeList() {
@@ -2007,15 +2395,21 @@
 
       const subjOppLabel = subjectOpposites.length ? subjectOpposites.join(', ') : 'No automatic subject opposites detected (use optional chips below)';
       const setOppLabel = settingOpposites.length ? settingOpposites.join(', ') : 'No automatic setting opposites detected (use optional chips below)';
-      const visualActiveSummary = `${state.task1.style} · ${state.task1.palette} · ${state.task1.lighting} · ${state.task1.lens}`;
-      const visualOppNotes = [...visualOpposites];
-      if (state.task1.palette === 'muted palette') visualOppNotes.push('oversaturated colours (mandatory)');
-      if (state.task1.lens === '35mm lens') visualOppNotes.push('fisheye (mandatory)');
-      const visOppLabel = visualOppNotes.length ? visualOppNotes.join(', ') : 'Covered by mandatory faults';
+      const visualActiveSummary = `${state.task1.style} · ${state.task1.palette}${state.task1.paletteOverride ? ' (override)' : ' (auto)'} · ${state.task1.lighting} · ${state.task1.lens}`;
+      const visOppLabel = visualOpposites.length ? visualOpposites.join(', ') : 'Covered by mandatory faults';
+
+      const genderBadgeLabel = state.task1.subjectGender === 'male'
+        ? 'Male'
+        : state.task1.subjectGender === 'female'
+          ? 'Female'
+          : 'Neutral / Object';
 
       summaryEl.innerHTML = `
         <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-500/20 space-y-1">
-          <div class="font-extrabold text-[11px] uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Subject & Action (Task 1)</div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-[11px] uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Subject & Action (Task 1)</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">${genderBadgeLabel}</span>
+          </div>
           <div class="text-slate-700 dark:text-slate-300 line-clamp-2 font-medium">${escapeHtml(state.task1.subject || 'Freestyle — type your own character in Task 1')}</div>
           <div class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold pt-0.5">→ Auto-Excludes: ${escapeHtml(subjOppLabel)}</div>
         </div>
@@ -2116,8 +2510,19 @@
 
       const positivePrompt = getTask1CompiledPrompt();
       document.getElementById('t1-compiled-output').textContent = `"${positivePrompt}"`;
+      updateTask1StrengthMeter();
+      renderGenreGallery();
 
       renderTask2MirrorPanelAndPills();
+
+      const { allAutoOpposites } = computeTask1Opposites(state.task1);
+      const activeMandatoryCount = MANDATORY_NEGATIVES.filter(t => !state.task2.mandatoryDisabled.includes(t)).length;
+      const activeAutoCount = allAutoOpposites.filter(t => !state.task2.autoMirrorDisabled.includes(t)).length;
+      const activeCustomCount = state.task2.manualExtras.filter(t => !MANDATORY_NEGATIVES.includes(t) && !allAutoOpposites.includes(t)).length;
+      const breakdownEl = document.getElementById('t2-exclusion-breakdown');
+      if (breakdownEl) {
+        breakdownEl.textContent = `${activeMandatoryCount} Mandatory · ${activeAutoCount} Auto-Mirrored · ${activeCustomCount} Custom`;
+      }
 
       const negList = getActiveTask2NegativeList().join(', ');
       const combinedT2 = `Generate the same image again as "Version B", using my positive prompt from Task 1 with the negative prompt below. Keep "Version A" (the earlier image) in the thread so I can compare.\n\n${positivePrompt}\n\nNegative Prompts: ${negList}`;
@@ -2184,6 +2589,13 @@ Negative prompt: ${dynamicSceneNegatives}
     function renderTask3MasterPrompt() {
       const el = document.getElementById('t3-master-prompt');
       if (el) el.textContent = getTask3MasterScriptPrompt();
+      const statusEl = document.getElementById('t3-status-badge');
+      if (statusEl) {
+        const hasCustomDir = (state.task3.storyDirection || '').trim().length > 0;
+        const matchedPreset = STORY_OUTCOME_PRESETS.find(p => p.text === (state.task3.storyDirection || '').trim());
+        const outcomeLabel = matchedPreset ? `${matchedPreset.label} Arc` : (hasCustomDir ? 'Custom Story Direction' : 'Open Freestyle Arc');
+        statusEl.textContent = `${outcomeLabel} · ${state.task1.style}`;
+      }
     }
 
     function renderTask3OutcomePills() {
@@ -2289,7 +2701,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         const isSelected = state.task7.activeVoice === v.name;
         const div = document.createElement('button');
         div.type = 'button';
-        div.className = `w-full text-left p-3 rounded-2xl transition-all border ${
+        div.className = `m3-spring w-full text-left p-3 rounded-2xl border ${
           isSelected
             ? 'bg-indigo-500/15 border-indigo-500 dark:border-indigo-400 text-indigo-900 dark:text-indigo-200 shadow-sm'
             : 'bg-slate-100 dark:bg-slate-800/80 border-slate-700/20 text-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80'
@@ -2322,7 +2734,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         const isSelected = state.task7.activeSpeed === s.rate;
         const div = document.createElement('button');
         div.type = 'button';
-        div.className = `w-full text-left p-3 rounded-2xl transition-all border ${
+        div.className = `m3-spring w-full text-left p-3 rounded-2xl border ${
           isSelected
             ? 'bg-teal-500/15 border-teal-500 dark:border-teal-400 text-teal-900 dark:text-teal-200 shadow-sm'
             : 'bg-slate-100 dark:bg-slate-800/80 border-slate-700/20 text-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80'
@@ -2350,28 +2762,228 @@ Return only the numbered JSON blocks, with no commentary.`;
       }
     }
 
-    // --- PROGRESS TRACKER ---
-    function updateProgressCount() {
+    // --- PROGRESS TRACKER, STEPPERS & REWARDED CARD STATES ---
+    function updateProgressCount(changedCheckbox = null) {
       const checks = document.querySelectorAll('.task-checkbox');
-      let completed = 0;
       checks.forEach(ch => {
-        if (ch.checked) completed++;
+        const key = ch.getAttribute('data-task-check');
+        const num = key ? key.replace('task', '') : '';
+        const sectionEl = num ? document.getElementById(`section-task-${num}`) : null;
+        if (sectionEl) {
+          sectionEl.classList.toggle('task-section-done', ch.checked);
+          if (changedCheckbox === ch && ch.checked && window.studioMotion) {
+            window.studioMotion.pulseReward(sectionEl);
+          }
+        }
+
+        // Update quick-jump stepper pill
+        const stepperBtn = key ? document.querySelector(`.task-stepper-btn[data-stepper-task="${key}"]`) : null;
+        if (stepperBtn) {
+          const dot = stepperBtn.querySelector('.stepper-dot');
+          if (ch.checked) {
+            stepperBtn.classList.add('!bg-teal-500/15', '!border-teal-500/50', '!text-teal-700', 'dark:!text-teal-300');
+            if (dot) dot.textContent = '✓';
+          } else {
+            stepperBtn.classList.remove('!bg-teal-500/15', '!border-teal-500/50', '!text-teal-700', 'dark:!text-teal-300');
+            if (dot) dot.textContent = num;
+          }
+        }
       });
-      document.getElementById('header-progress-count').textContent = `${completed}/${checks.length}`;
+
+      syncHeaderState();
+    }
+
+    function updateSubTrackers(changedCheckbox = null) {
+      let t5Done = 0;
+      let t6Done = 0;
+      document.querySelectorAll('.sub-task-checkbox').forEach(chk => {
+        const key = chk.getAttribute('data-sub-check') || '';
+        const card = chk.closest('label');
+        if (card) {
+          card.classList.toggle('sub-card-done', chk.checked);
+          if (changedCheckbox === chk && chk.checked && window.studioMotion) {
+            window.studioMotion.pulseReward(card);
+          }
+        }
+        if (chk.checked && key.startsWith('t5-')) t5Done++;
+        if (chk.checked && key.startsWith('t6-')) t6Done++;
+      });
+
+      const t5Counter = document.getElementById('t5-frames-counter');
+      if (t5Counter) t5Counter.textContent = `${t5Done}/5 Frames Ready`;
+      const t6Counter = document.getElementById('t6-clips-counter');
+      if (t6Counter) t6Counter.textContent = `${t6Done}/5 Clips Done`;
+    }
+
+    function exportWorkbookTxt() {
+      const report = [
+        'PROMPT ENGINEERING STUDIO WORKBOOK & TASK OUTPUTS',
+        '================================================',
+        'Workflow: One Thread · Freestyle 5-Scene Story (50s Vertical 9:16)',
+        '',
+        '--- TASK 1: POSITIVE PROMPT ---',
+        getTask1CompiledPrompt(),
+        '',
+        '--- TASK 2: POSITIVE + NEGATIVE PROMPT (VERSION B) ---',
+        document.getElementById('t2-compiled-output').textContent,
+        '',
+        '--- TASK 3: 50-SECOND 5-SCENE SCRIPT MASTER PROMPT ---',
+        getTask3MasterScriptPrompt(),
+        '',
+        '--- TASK 4: MASTER JSON CONVERSION PROMPT ---',
+        getTask4MasterJsonPrompt(),
+        '',
+        '--- TASK 5: TEXT TO IMAGE (SINGLE THREAD HANDOFF) ---',
+        'Scroll back to your AI Tool reply from Task 3 in the same thread.',
+        'Copy each scene\'s C. Text to Image Prompt + D. Negative Prompt (Scenes 1 to 5) and generate all 5 vertical 9:16 frames.',
+        '',
+        '--- TASK 6: IMAGE TO VIDEO IN GOOGLE FLOW (SINGLE THREAD HANDOFF) ---',
+        'Scroll back to your AI Tool reply from Task 4 in the same thread.',
+        'Upload each Scene frame (1 to 5) into Google Flow and paste its matching standalone JSON block (1. to 5.) to generate five 10-second clips.',
+        '',
+        '--- TASK 7: ELEVENLABS + VIDEO EDITOR CONFIGURATION ---',
+        '• Voiceover source: Copy Section A (Voiceover) for Scenes 1 to 5 from your Task 3 AI Tool reply.',
+        '• Captions source: Copy Section B (Text on Screen) for Scenes 1 to 5 from your Task 3 AI Tool reply.',
+        '• Tool 1 (Voiceover): ElevenLabs (free at elevenlabs.io)',
+        `• Selected Voice Style: ${state.task7.activeVoice} (same voice across all scenes)`,
+        `• Voice Speed: ${state.task7.activeSpeed}`,
+        '• Tool 2 (Final Cut): Clipchamp, FilmCraft, or CapCut (free)',
+        '• Export: Vertical 9:16, ~50 seconds with synced voiceover and captions',
+        '',
+        '================================================'
+      ].join('\n');
+
+      const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prompt-engineering-workbook.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Complete workbook exported as .txt file!');
+    }
+
+    function copyShareSessionLink() {
+      try {
+        const shareData = {
+          version: 1,
+          task1: { ...state.task1 },
+          task2: {
+            mandatoryDisabled: [...state.task2.mandatoryDisabled],
+            autoMirrorDisabled: [...state.task2.autoMirrorDisabled],
+            manualExtras: [...state.task2.manualExtras]
+          },
+          task3: {
+            hookStyle: state.task3.hookStyle,
+            tone: state.task3.tone,
+            storyDirection: state.task3.storyDirection,
+            isCustomPrompt: state.task3.isCustomPrompt
+          },
+          task7: { ...state.task7 }
+        };
+        const base = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+        const shareUrl = `${base}#session=${encodeSharePayload(shareData)}`;
+        copyTextToClipboard(shareUrl, 'Shareable session link copied!');
+      } catch (err) {
+        showToast('Unable to generate share link.');
+      }
+    }
+
+    function exportSessionJson() {
+      const blob = new Blob([JSON.stringify(buildSessionPayload(), null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prompt-engineering-session.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Session backup exported as .json!');
     }
 
     // --- INITIALIZATION ---
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
 
-      // Hydrate saved freestyle session from localStorage
-      isHydrating = true;
-      loadSessionState();
+      // Auto-collapse secondary guide cards on small screens for faster mobile access
+      if (window.innerWidth < 768) {
+        document.querySelectorAll('details.collapsible-guide').forEach(det => {
+          det.removeAttribute('open');
+        });
+      }
 
-      // Navigation Tabs
-      document.querySelectorAll('.nav-tab').forEach(btn => {
+      // Clear legacy unprefixed storage key so shared devices never leak across Google accounts
+      try {
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch (e) {}
+
+      // Capture any shared #session= link so it can apply cleanly once the user is authenticated
+      isHydrating = true;
+      pendingHashSession = extractSessionFromHash();
+
+      // Per-account workspace hydration & sign-out cleanup driven by ClassroomRuntime
+      window.addEventListener('studio:clear-workspace', () => {
+        activeAccountUid = null;
+        resetWorkspaceToDefaults(true);
+        isHydrating = true;
+      });
+
+      window.addEventListener('studio:hydrate-session', (e) => {
+        const detail = (e && e.detail) || {};
+        activeAccountUid = detail.uid || null;
+        isHydrating = true;
+        resetWorkspaceToDefaults(true);
+
+        let loadedFromShare = false;
+        if (pendingHashSession) {
+          applySessionPayload(pendingHashSession);
+          pendingHashSession = null;
+          loadedFromShare = true;
+        } else if (detail.payload) {
+          applySessionPayload(detail.payload);
+        }
+
+        renderGenreGallery();
+        renderTask1Pills();
+        updateTask1And2Outputs();
+        renderTask3Options();
+        renderTask4MasterPrompt();
+        renderTask7Interactive();
+        updateAnatomyBuilder();
+        updateProgressCount();
+        updateSubTrackers();
+        switchTab(loadedFromShare ? 'tasks-1-3' : (currentActiveTab || 'lesson'), false);
+        isHydrating = false;
+
+        if (loadedFromShare) {
+          saveSessionState(true);
+          showToast('Loaded shared freestyle session!');
+        }
+      });
+
+      // Sync with Framer Motion Header & Overlays
+      window.addEventListener('studio:header-ready', syncHeaderState);
+      window.addEventListener('studio:confirm-reset', resetSessionState);
+      window.addEventListener('studio:action', (e) => {
+        const action = e.detail && e.detail.action;
+        if (action === 'export-txt') exportWorkbookTxt();
+        else if (action === 'share-link') copyShareSessionLink();
+        else if (action === 'export-json') exportSessionJson();
+        else if (action === 'import-json') document.getElementById('import-json-file').click();
+        else if (action === 'print') window.print();
+        else if (action === 'reset-request') {
+          window.dispatchEvent(new CustomEvent('studio:open-modal', { detail: { modal: 'reset' } }));
+        }
+      });
+
+      // Clickable Task Steppers (smooth offset scroll)
+      document.querySelectorAll('.task-stepper-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          switchTab(btn.getAttribute('data-tab'));
+          const targetId = btn.getAttribute('data-jump-target');
+          const el = targetId ? document.getElementById(targetId) : null;
+          if (!el) return;
+          const headerHeight = (document.getElementById('studio-header-root')?.offsetHeight || 88) + 16;
+          const top = el.getBoundingClientRect().top + window.scrollY - headerHeight;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         });
       });
 
@@ -2389,11 +3001,12 @@ Return only the numbered JSON blocks, with no commentary.`;
         showToast('Sample prompt brief loaded!');
       });
 
-      document.getElementById('btn-anatomy-copy').addEventListener('click', () => {
-        copyTextToClipboard(document.getElementById('anat-output').textContent, 'Structured prompt brief copied!');
+      document.getElementById('btn-anatomy-copy').addEventListener('click', (e) => {
+        copyTextToClipboard(document.getElementById('anat-output').textContent, 'Structured prompt brief copied!', e.currentTarget);
       });
 
       // Task 1 & 2 linked setup
+      renderGenreGallery();
       renderTask1Pills();
       updateTask1And2Outputs();
 
@@ -2411,18 +3024,27 @@ Return only the numbered JSON blocks, with no commentary.`;
         showToast('Cleared to freestyle — type any character & setting!');
       });
 
-      document.getElementById('btn-load-task1-class').addEventListener('click', () => {
-        state.task1 = { ...STARTER_TASK1_PRESET };
-        document.getElementById('t1-subject').value = state.task1.subject;
-        document.getElementById('t1-setting').value = state.task1.setting;
-        state.task2.autoMirrorDisabled = [];
-        renderTask1Pills();
-        updateTask1And2Outputs();
-        showToast('Starter example loaded & synced across Tasks 1–4!');
+      document.getElementById('btn-toggle-palette-override').addEventListener('click', () => {
+        if (state.task1.paletteOverride) {
+          state.task1.paletteOverride = false;
+          const matched = STYLE_DEFAULT_PALETTE[state.task1.style];
+          if (matched) state.task1.palette = matched;
+          renderGenreGallery();
+          renderTask1Pills();
+          updateTask1And2Outputs();
+          const badgeEl = document.getElementById('t1-palette-sync-badge');
+          if (badgeEl && window.studioMotion) window.studioMotion.pulseSuccess(badgeEl);
+          showToast(`Palette auto-matched to ${state.task1.style} (${state.task1.palette}).`);
+        } else {
+          state.task1.paletteOverride = true;
+          renderTask1Pills();
+          updateTask1And2Outputs();
+          showToast('Palette override enabled — pick any palette freely!');
+        }
       });
 
-      document.getElementById('btn-copy-t1').addEventListener('click', () => {
-        copyTextToClipboard(getTask1CompiledPrompt(), 'Task 1 positive prompt copied!');
+      document.getElementById('btn-copy-t1').addEventListener('click', (e) => {
+        copyTextToClipboard(getTask1CompiledPrompt(), 'Task 1 positive prompt copied!', e.currentTarget);
       });
 
       document.getElementById('btn-resync-t2-opposites').addEventListener('click', () => {
@@ -2498,8 +3120,8 @@ Return only the numbered JSON blocks, with no commentary.`;
         showToast('Task 2 reset to mandatory + live Task 1 mirrors!');
       });
 
-      document.getElementById('btn-copy-t2').addEventListener('click', () => {
-        copyTextToClipboard(document.getElementById('t2-compiled-output').textContent, 'Task 2 Version B prompt copied!');
+      document.getElementById('btn-copy-t2').addEventListener('click', (e) => {
+        copyTextToClipboard(document.getElementById('t2-compiled-output').textContent, 'Task 2 Version B prompt copied!', e.currentTarget);
       });
 
       // Task 3 (Generic Freestyle 50-Second Script Master Prompt) setup
@@ -2522,129 +3144,81 @@ Return only the numbered JSON blocks, with no commentary.`;
         showToast('Restored default Task 3 script settings!');
       });
 
-      document.getElementById('btn-copy-t3-master-prompt').addEventListener('click', () => {
-        copyTextToClipboard(document.getElementById('t3-master-prompt').textContent, 'Task 3 Master Script Prompt copied!');
+      document.getElementById('btn-copy-t3-master-prompt').addEventListener('click', (e) => {
+        copyTextToClipboard(document.getElementById('t3-master-prompt').textContent, 'Task 3 Master Script Prompt copied!', e.currentTarget);
       });
 
-      // 5-Scene Structure Blueprint Modal controls
-      const modal = document.getElementById('script-modal');
+      // 5-Scene Structure Blueprint Modal trigger (Framer Motion overlay)
       document.getElementById('btn-open-script-modal').addEventListener('click', () => {
-        modal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-modal').addEventListener('click', () => {
-        modal.classList.add('hidden');
-      });
-      document.getElementById('btn-modal-done').addEventListener('click', () => {
-        modal.classList.add('hidden');
-      });
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
-      });
-
-      // Reset Session Confirmation Modal controls
-      const resetModal = document.getElementById('reset-modal');
-      document.getElementById('btn-reset-session').addEventListener('click', () => {
-        resetModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-reset-modal').addEventListener('click', () => {
-        resetModal.classList.add('hidden');
-      });
-      document.getElementById('btn-cancel-reset-modal').addEventListener('click', () => {
-        resetModal.classList.add('hidden');
-      });
-      document.getElementById('btn-confirm-reset-session').addEventListener('click', () => {
-        resetModal.classList.add('hidden');
-        resetSessionState();
-      });
-      resetModal.addEventListener('click', (e) => {
-        if (e.target === resetModal) resetModal.classList.add('hidden');
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (!modal.classList.contains('hidden')) modal.classList.add('hidden');
-          if (!resetModal.classList.contains('hidden')) resetModal.classList.add('hidden');
-        }
+        window.dispatchEvent(new CustomEvent('studio:open-modal', { detail: { modal: 'script' } }));
       });
 
       // Task 4 (Generic Master JSON Conversion Prompt) setup
       renderTask4MasterPrompt();
 
-      document.getElementById('btn-copy-t4-master-prompt').addEventListener('click', () => {
-        copyTextToClipboard(getTask4MasterJsonPrompt(), 'Task 4 Master JSON Prompt copied!');
+      document.getElementById('btn-copy-t4-master-prompt').addEventListener('click', (e) => {
+        copyTextToClipboard(getTask4MasterJsonPrompt(), 'Task 4 Master JSON Prompt copied!', e.currentTarget);
       });
 
       // Task 7 setup
       renderTask7Interactive();
 
-      // Checkboxes & Progress tracking (persisted to localStorage)
+      // Checkboxes & Progress tracking (flushes immediately to cloud + per-UID storage)
       document.querySelectorAll('.task-checkbox').forEach(chk => {
-        chk.addEventListener('change', () => {
-          updateProgressCount();
-          saveSessionState();
+        chk.addEventListener('change', (e) => {
+          updateProgressCount(e.currentTarget);
+          saveSessionState(true);
         });
       });
       document.querySelectorAll('.sub-task-checkbox').forEach(chk => {
-        chk.addEventListener('change', saveSessionState);
+        chk.addEventListener('change', (e) => {
+          updateSubTrackers(e.currentTarget);
+          saveSessionState(true);
+        });
       });
       updateProgressCount();
+      updateSubTrackers();
 
-      // Export Complete Workbook (.txt)
-      document.getElementById('btn-export-all').addEventListener('click', () => {
-        const report = [
-          'PROMPT ENGINEERING STUDIO WORKBOOK & TASK OUTPUTS',
-          '================================================',
-          'Workflow: One Thread · Freestyle 5-Scene Story (50s Vertical 9:16)',
-          '',
-          '--- TASK 1: POSITIVE PROMPT ---',
-          getTask1CompiledPrompt(),
-          '',
-          '--- TASK 2: POSITIVE + NEGATIVE PROMPT (VERSION B) ---',
-          document.getElementById('t2-compiled-output').textContent,
-          '',
-          '--- TASK 3: 50-SECOND 5-SCENE SCRIPT MASTER PROMPT ---',
-          getTask3MasterScriptPrompt(),
-          '',
-          '--- TASK 4: MASTER JSON CONVERSION PROMPT ---',
-          getTask4MasterJsonPrompt(),
-          '',
-          '--- TASK 5: TEXT TO IMAGE (SINGLE THREAD HANDOFF) ---',
-          'Scroll back to your AI Tool reply from Task 3 in the same thread.',
-          'Copy each scene\'s C. Text to Image Prompt + D. Negative Prompt (Scenes 1 to 5) and generate all 5 vertical 9:16 frames.',
-          '',
-          '--- TASK 6: IMAGE TO VIDEO IN GOOGLE FLOW (SINGLE THREAD HANDOFF) ---',
-          'Scroll back to your AI Tool reply from Task 4 in the same thread.',
-          'Upload each Scene frame (1 to 5) into Google Flow and paste its matching standalone JSON block (1. to 5.) to generate five 10-second clips.',
-          '',
-          '--- TASK 7: ELEVENLABS + VIDEO EDITOR CONFIGURATION ---',
-          '• Voiceover source: Copy Section A (Voiceover) for Scenes 1 to 5 from your Task 3 AI Tool reply.',
-          '• Captions source: Copy Section B (Text on Screen) for Scenes 1 to 5 from your Task 3 AI Tool reply.',
-          '• Tool 1 (Voiceover): ElevenLabs (free at elevenlabs.io)',
-          `• Selected Voice Style: ${state.task7.activeVoice} (same voice across all scenes)`,
-          `• Voice Speed: ${state.task7.activeSpeed}`,
-          '• Tool 2 (Final Cut): Clipchamp, FilmCraft, or CapCut (free)',
-          '• Export: Vertical 9:16, ~50 seconds with synced voiceover and captions',
-          '',
-          '================================================'
-        ].join('\n');
-
-        const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'prompt-engineering-workbook.txt';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Complete workbook exported as .txt file!');
+      // Import Session JSON Backup handler
+      const importFileInput = document.getElementById('import-json-file');
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            isHydrating = true;
+            if (!applySessionPayload(parsed)) {
+              isHydrating = false;
+              showToast('Invalid session JSON file.');
+              return;
+            }
+            renderGenreGallery();
+            renderTask1Pills();
+            updateTask1And2Outputs();
+            renderTask3Options();
+            renderTask4MasterPrompt();
+            renderTask7Interactive();
+            updateAnatomyBuilder();
+            updateProgressCount();
+            updateSubTrackers();
+            isHydrating = false;
+            saveSessionState(true);
+            showToast('Session restored from JSON backup!');
+          } catch (err) {
+            isHydrating = false;
+            showToast('Could not read JSON file.');
+          }
+          importFileInput.value = '';
+        };
+        reader.readAsText(file);
       });
 
       updateAnatomyBuilder();
-      if (currentActiveTab && currentActiveTab !== 'lesson') {
-        switchTab(currentActiveTab, false);
-      }
-      isHydrating = false;
+      switchTab('lesson', false);
     });
   </script>
-  <script type="module" src="/src/themeToggleMount.tsx"></script>
+  <script type="module" src="/src/studioBundle.tsx"></script>
 </body>
 </html>
