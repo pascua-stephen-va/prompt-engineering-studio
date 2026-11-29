@@ -54,6 +54,37 @@
   <!-- Main Workspace -->
   <main id="main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
 
+    <!-- Print-Only Workbook Masthead (Monochromatic Logo) & Dynamically Generated Table of Contents -->
+    <div id="print-workbook-cover" class="print-only" role="banner">
+      <div class="print-masthead">
+        <img
+          src="/src/assets/images/print_workbook_logo_1795947540112.jpg"
+          alt="Prompt Engineering Studio monochrome brand icon"
+          referrerpolicy="no-referrer"
+          class="print-logo-mark"
+        />
+        <div class="space-y-0.5">
+          <div class="text-[9pt] font-bold uppercase tracking-widest text-slate-600">
+            Prompt Engineering Studio · Official Workshop Workbook
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-950 leading-tight">
+            Prompt Engineering &amp; Video Production Workbook
+          </h1>
+          <div id="print-workbook-meta" class="text-[9.5pt] text-slate-600 font-medium"></div>
+        </div>
+      </div>
+
+      <div class="print-toc-card" role="navigation" aria-label="Print Table of Contents">
+        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-300">
+          <span class="text-[10.5pt] font-extrabold uppercase tracking-wider text-slate-900">
+            Table of Contents
+          </span>
+          <span id="print-toc-summary" class="text-[9pt] font-semibold text-slate-600"></span>
+        </div>
+        <ol id="print-toc-list" class="print-toc-list"></ol>
+      </div>
+    </div>
+
     <!-- ==========================================
          TAB 1: CORE LESSON & PIPELINE
     =========================================== -->
@@ -2967,6 +2998,101 @@ Return only the numbered JSON blocks, with no commentary.`;
         }
       });
 
+      // Track signed-in metadata for the print workbook masthead
+      let printAuthMeta = { studentName: null, batchNumber: null, email: null, isInstructor: false };
+      window.addEventListener('studio:auth-state', (e) => {
+        const d = (e && e.detail) || {};
+        printAuthMeta = {
+          studentName: d.studentName || null,
+          batchNumber: d.batchNumber || null,
+          email: d.email || null,
+          isInstructor: Boolean(d.isInstructor)
+        };
+      });
+
+      // Dynamically generate Table of Contents with anchor links for every task section on print
+      function buildPrintTableOfContents() {
+        const listEl = document.getElementById('print-toc-list');
+        const metaEl = document.getElementById('print-workbook-meta');
+        const summaryEl = document.getElementById('print-toc-summary');
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        const taskSections = Array.from(document.querySelectorAll('section[id^="section-task-"]'));
+        let completedCount = 0;
+
+        taskSections.forEach((sec, idx) => {
+          const secId = sec.id;
+          const taskNum = secId.replace('section-task-', '') || String(idx + 1);
+          const headingEl = sec.querySelector('h2');
+          const titleText = headingEl ? headingEl.textContent.trim().replace(/\s+/g, ' ') : `Task ${taskNum}`;
+          const checkbox = sec.querySelector('.task-checkbox');
+          const isDone = Boolean(checkbox && checkbox.checked);
+          if (isDone) completedCount++;
+
+          const li = document.createElement('li');
+          li.className = 'print-toc-item';
+
+          const link = document.createElement('a');
+          link.href = `#${secId}`;
+          link.className = 'print-toc-link';
+
+          const leftWrap = document.createElement('span');
+          leftWrap.className = 'print-toc-link-left';
+
+          const badge = document.createElement('span');
+          badge.className = 'print-toc-badge';
+          badge.textContent = `TASK ${String(taskNum).padStart(2, '0')}`;
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'print-toc-title';
+          titleSpan.textContent = titleText;
+
+          leftWrap.appendChild(badge);
+          leftWrap.appendChild(titleSpan);
+
+          const statusSpan = document.createElement('span');
+          statusSpan.className = 'print-toc-meta';
+          statusSpan.textContent = isDone ? '✓ Completed' : '○ In Progress';
+
+          link.appendChild(leftWrap);
+          link.appendChild(statusSpan);
+          li.appendChild(link);
+          listEl.appendChild(li);
+        });
+
+        if (summaryEl) {
+          summaryEl.textContent = `${taskSections.length} Tasks · ${completedCount}/${taskSections.length} Completed`;
+        }
+
+        if (metaEl) {
+          const parts = [];
+          if (printAuthMeta.studentName) parts.push(`Participant: ${printAuthMeta.studentName}`);
+          else if (printAuthMeta.isInstructor) parts.push('Instructor Edition');
+          else if (printAuthMeta.email) parts.push(`Account: ${printAuthMeta.email}`);
+          if (printAuthMeta.batchNumber) parts.push(`Batch: ${printAuthMeta.batchNumber}`);
+          parts.push(`Printed: ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`);
+          metaEl.textContent = parts.join('  •  ');
+        }
+      }
+
+      window.addEventListener('beforeprint', buildPrintTableOfContents);
+      window.addEventListener('afterprint', () => {
+        const listEl = document.getElementById('print-toc-list');
+        if (listEl) listEl.innerHTML = '';
+      });
+      if (window.matchMedia) {
+        const printMedia = window.matchMedia('print');
+        const onPrintMediaChange = (e) => {
+          if (e.matches) buildPrintTableOfContents();
+        };
+        if (typeof printMedia.addEventListener === 'function') {
+          printMedia.addEventListener('change', onPrintMediaChange);
+        } else if (typeof printMedia.addListener === 'function') {
+          printMedia.addListener(onPrintMediaChange);
+        }
+      }
+
       // Sync with Framer Motion Header & Overlays
       window.addEventListener('studio:header-ready', syncHeaderState);
       window.addEventListener('studio:confirm-reset', resetSessionState);
@@ -2976,7 +3102,10 @@ Return only the numbered JSON blocks, with no commentary.`;
         else if (action === 'share-link') copyShareSessionLink();
         else if (action === 'export-json') exportSessionJson();
         else if (action === 'import-json') document.getElementById('import-json-file').click();
-        else if (action === 'print') window.print();
+        else if (action === 'print') {
+          buildPrintTableOfContents();
+          window.print();
+        }
         else if (action === 'reset-request') {
           window.dispatchEvent(new CustomEvent('studio:open-modal', { detail: { modal: 'reset' } }));
         }

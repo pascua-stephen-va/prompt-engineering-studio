@@ -178,6 +178,11 @@ details.collapsible-guide > summary::-webkit-details-marker {
   display: none;
 }
 
+/* Elements visible exclusively when the print stylesheet is active */
+.print-only {
+  display: none !important;
+}
+
 /* Clean Print / Save-as-PDF Workbook Stylesheet */
 @media print {
   * {
@@ -198,8 +203,98 @@ details.collapsible-guide > summary::-webkit-details-marker {
   #studio-header-root,
   #studio-overlays-root,
   #studio-classroom-root,
+  #studio-classroom-root *,
   button:not(.print-keep) {
     display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  #print-workbook-cover {
+    margin-bottom: 1.5rem !important;
+    padding-bottom: 1.25rem !important;
+    border-bottom: 2px solid #0f172a !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-masthead {
+    display: flex !important;
+    align-items: center !important;
+    gap: 1rem !important;
+    padding-bottom: 1rem !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .print-logo-mark {
+    width: 60px !important;
+    height: 60px !important;
+    object-fit: contain !important;
+    filter: grayscale(100%) contrast(118%) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .print-toc-card {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 0.9rem 1.1rem !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-toc-list {
+    list-style: none !important;
+    margin: 0.6rem 0 0 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-toc-item {
+    border-bottom: 1px dotted #cbd5e1 !important;
+  }
+
+  .print-toc-item:last-child {
+    border-bottom: none !important;
+  }
+
+  .print-toc-link {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+    padding: 0.35rem 0 !important;
+    color: #0f172a !important;
+    text-decoration: none !important;
+    font-size: 9.5pt !important;
+  }
+
+  .print-toc-link-left {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 0.5rem !important;
+    min-width: 0 !important;
+  }
+
+  .print-toc-badge {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 8.5pt !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    white-space: nowrap !important;
+  }
+
+  .print-toc-title {
+    font-weight: 600 !important;
+    color: #0f172a !important;
+  }
+
+  .print-toc-meta {
+    font-size: 8.5pt !important;
+    color: #475569 !important;
+    white-space: nowrap !important;
   }
 
   .tab-panel {
