@@ -153,14 +153,38 @@ export function buildFullName(
   return parts.filter(Boolean).join(' ').slice(0, 240);
 }
 
+export function formatBatchLabel(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return 'Batch 1';
+  if (/^batch\b/i.test(trimmed)) {
+    return trimmed.replace(/^batch\s*/i, 'Batch ').slice(0, 40);
+  }
+  if (/^\d+[a-zA-Z]?$/.test(trimmed)) {
+    return `Batch ${trimmed}`.slice(0, 40);
+  }
+  return trimmed.slice(0, 40);
+}
+
 export function generateClassCode(batchNumber: string): string {
-  const cleanBatch = batchNumber.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'B1';
+  const cleaned = batchNumber.trim().replace(/^batch\s*/i, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 10) || '1';
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let rand = '';
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 4; i++) {
     rand += chars[Math.floor(Math.random() * chars.length)];
   }
-  return `PES-${cleanBatch}-${rand}`.slice(0, 32);
+  return `BATCH${cleaned}-${rand}`.slice(0, 32);
+}
+
+export function formatHumanRemaining(ms: number): string {
+  if (ms <= 0) return 'Expired';
+  const totalMins = Math.floor(ms / 60_000);
+  const days = Math.floor(totalMins / 1440);
+  const hours = Math.floor((totalMins % 1440) / 60);
+  const mins = totalMins % 60;
+  if (days > 0) return `${days}d ${hours}h left`;
+  if (hours > 0) return `${hours}h ${mins}m left`;
+  if (mins > 0) return `${mins}m left`;
+  return '<1m left';
 }
 
 export function formatRemainingTime(ms: number): string {

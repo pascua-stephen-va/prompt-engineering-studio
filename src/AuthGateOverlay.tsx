@@ -297,7 +297,7 @@ export const AuthGateOverlay: React.FC<AuthGateOverlayProps> = ({
                     type="text"
                     value={codeInput}
                     onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                    placeholder="e.g. PES-B1-7K4M9"
+                    placeholder="e.g. BATCH101-AV3M"
                     autoFocus
                     className="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300/70 dark:border-slate-700 font-mono text-sm font-bold tracking-wider uppercase text-slate-900 dark:text-white"
                   />

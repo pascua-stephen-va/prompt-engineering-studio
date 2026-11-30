@@ -11,16 +11,15 @@ import {
   Edit3,
   KeyRound,
   Megaphone,
-  Plus,
   RefreshCw,
   RotateCcw,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
+import { INSTRUCTOR_EMAIL } from './firebase';
 import {
   bulkExtendBatchTime,
   clearLiveBroadcast,
@@ -45,8 +44,11 @@ import {
   type ClassCodeDoc,
   computeEnrollmentStatus,
   type EnrollmentDoc,
+  formatBatchLabel,
   formatDurationShort,
+  formatHumanRemaining,
   formatRemainingTime,
+  generateClassCode,
   toDatetimeLocalValue,
 } from './classroomTypes';
 
@@ -57,16 +59,10 @@ interface InstructorPanelModalProps {
 
 type PanelTab = 'codes' | 'students';
 type StatusFilter = 'all' | 'completed' | 'in_progress' | 'active' | 'expired_locked' | 'flagged';
+type CodeMode = 'auto' | 'custom';
+type DurationUnit = 'minutes' | 'hours' | 'days';
 
 const MODAL_SPRING = { type: 'spring' as const, stiffness: 360, damping: 28, mass: 0.85 };
-const DURATION_PRESETS = [
-  { label: '30m', mins: 30 },
-  { label: '60m', mins: 60 },
-  { label: '90m', mins: 90 },
-  { label: '2h', mins: 120 },
-  { label: '3h', mins: 180 },
-  { label: '24h', mins: 1440 },
-];
 
 function toast(message: string) {
   window.dispatchEvent(new CustomEvent('studio:toast', { detail: { message } }));
@@ -76,6 +72,7 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
   const [activeTab, setActiveTab] = useState<PanelTab>('codes');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
 
   const [codes, setCodes] = useState<ClassCodeDoc[]>([]);
   const [enrollments, setEnrollments] = useState<EnrollmentDoc[]>([]);
@@ -88,10 +85,13 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
   const [broadcastBusy, setBroadcastBusy] = useState(false);
 
   // Class code generator form
-  const [newBatch, setNewBatch] = useState('Batch 1');
-  const [newStartLocal, setNewStartLocal] = useState(() => toDatetimeLocalValue(new Date()));
-  const [newDurationMins, setNewDurationMins] = useState(120);
+  const [codeMode, setCodeMode] = useState<CodeMode>('auto');
+  const [newBatchInput, setNewBatchInput] = useState('1');
+  const [autoPreviewCode, setAutoPreviewCode] = useState(() => generateClassCode('1'));
   const [customCode, setCustomCode] = useState('');
+  const [newStartLocal, setNewStartLocal] = useState(() => toDatetimeLocalValue(new Date()));
+  const [durationAmount, setDurationAmount] = useState(24);
+  const [durationUnit, setDurationUnit] = useState<DurationUnit>('hours');
   const [showArchived, setShowArchived] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
@@ -99,6 +99,9 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
   const [editingScheduleCode, setEditingScheduleCode] = useState<string | null>(null);
   const [editStartLocal, setEditStartLocal] = useState('');
   const [editExpireLocal, setEditExpireLocal] = useState('');
+  const [extendingCode, setExtendingCode] = useState<string | null>(null);
+  const [customExtendAmount, setCustomExtendAmount] = useState(1);
+  const [customExtendUnit, setCustomExtendUnit] = useState<'minutes' | 'hours' | 'days'>('hours');
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
   const [deleteWithStudents, setDeleteWithStudents] = useState(false);
 
@@ -141,7 +144,9 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
         setBroadcastMsg(ann.message || '');
         setBroadcastTarget(ann.targetBatch || 'ALL');
       }
-      setNowMs(Date.now());
+      const nowDate = new Date();
+      setNowMs(nowDate.getTime());
+      setLastSyncedAt(nowDate);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load instructor data.');
     } finally {
@@ -152,6 +157,7 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
   useEffect(() => {
     if (open) {
       setNewStartLocal(toDatetimeLocalValue(new Date()));
+      setAutoPreviewCode(generateClassCode(newBatchInput));
       void refreshAll();
     }
   }, [open]);
@@ -263,6 +269,19 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
       .slice(0, 3);
   }, [batchAndSearchStudents]);
 
+  const handleBatchInputChange = (val: string) => {
+    setNewBatchInput(val);
+    if (codeMode === 'auto') {
+      const suffix = autoPreviewCode.split('-').pop() || '';
+      const cleanBatch = val.trim().replace(/^batch\s*/i, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 10) || '1';
+      if (suffix.length === 4) {
+        setAutoPreviewCode(`BATCH${cleanBatch}-${suffix}`);
+      } else {
+        setAutoPreviewCode(generateClassCode(val));
+      }
+    }
+  };
+
   // Handlers
   const handleCreateCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -271,15 +290,27 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
       toast('Please choose a valid start date/time.');
       return;
     }
+    const safeAmount = Math.max(1, Number(durationAmount) || 1);
+    const multiplier = durationUnit === 'days' ? 1440 : durationUnit === 'hours' ? 60 : 1;
+    const totalMinutes = Math.max(5, safeAmount * multiplier);
+    const formattedBatch = formatBatchLabel(newBatchInput);
+
+    const chosenCode = codeMode === 'custom' ? customCode.trim().toUpperCase() : autoPreviewCode;
+    if (codeMode === 'custom' && chosenCode.replace(/[^A-Z0-9_-]/g, '').length < 4) {
+      toast('Custom access code must be at least 4 letters or numbers.');
+      return;
+    }
+
     setLoading(true);
     try {
       const created = await createClassCode({
-        batchNumber: newBatch,
+        batchNumber: formattedBatch,
         startsAt: startDate,
-        durationMinutes: newDurationMins,
-        customCode: customCode || undefined,
+        durationMinutes: totalMinutes,
+        customCode: chosenCode || undefined,
       });
       setCustomCode('');
+      setAutoPreviewCode(generateClassCode(newBatchInput));
       toast(`Created class code ${created.code} (${created.batchNumber})`);
       await refreshAll();
     } catch (err) {
@@ -322,7 +353,14 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
     setLoading(true);
     try {
       const count = await bulkExtendBatchTime(codeDoc, mins);
-      toast(`Extended ${codeDoc.batchNumber} by +${mins}m (${count} student${count === 1 ? '' : 's'} updated)`);
+      const label =
+        mins >= 1440 && mins % 1440 === 0
+          ? `${mins / 1440}d`
+          : mins >= 60 && mins % 60 === 0
+            ? `${mins / 60}h`
+            : `${mins}m`;
+      setExtendingCode(null);
+      toast(`Extended ${codeDoc.batchNumber} by +${label} (${count} student${count === 1 ? '' : 's'} updated)`);
       await refreshAll();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Bulk extend failed.');
@@ -454,32 +492,70 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={MODAL_SPRING}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100"
+              className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#0D1322] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100"
             >
               {/* Top Modal Header */}
-              <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-900/95">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-tight">
-                      Instructor Control Panel
-                    </h2>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                      Manage class codes, student enrollments, and live broadcasts
-                    </p>
-                  </div>
+              <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800/90 flex items-start justify-between gap-4 bg-slate-50/70 dark:bg-[#0F172A]/70">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                    Instructor Access Control
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Signed in as {INSTRUCTOR_EMAIL} · Manage class codes, schedules, registered students &amp; batches
+                  </p>
                 </div>
 
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+                >
+                  Close
+                </button>
+              </div>
+
+              {/* Sub-Header Toolbar: Tabs on Left, Broadcast + Synced Time + Refresh on Right */}
+              <div className="px-6 py-3 border-b border-slate-200/80 dark:border-slate-800/90 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0D1322]">
                 <div className="flex items-center gap-2">
+                  {[
+                    { id: 'codes' as const, label: 'Class Codes', count: codes.length, Icon: KeyRound },
+                    { id: 'students' as const, label: 'Registered Students', count: enrollments.length, Icon: Users },
+                  ].map(({ id, label, count, Icon }) => {
+                    const active = activeTab === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setActiveTab(id)}
+                        className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors ${
+                          active
+                            ? 'text-white'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="instructor-active-tab"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-full bg-blue-600 shadow-md shadow-blue-600/25"
+                          />
+                        )}
+                        <Icon className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                        <span className="relative z-10">{label}</span>
+                        <span className="relative z-10 text-xs opacity-90">({count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => setBroadcastOpen((v) => !v)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 rounded-full text-xs font-bold border flex items-center gap-1.5 cursor-pointer transition-colors ${
                       announcement?.active
-                        ? 'bg-indigo-600 text-white border-indigo-500'
-                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-indigo-500/10'
+                        ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                        : 'bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <Megaphone className="w-3.5 h-3.5" />
@@ -487,23 +563,20 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
                     {announcement?.active && <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />}
                   </button>
 
+                  {lastSyncedAt && (
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
+                      Synced {lastSyncedAt.toLocaleTimeString()}
+                    </span>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => void refreshAll()}
                     disabled={loading}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 disabled:opacity-60"
+                    className="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                     <span>Refresh</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Close instructor panel"
-                    className="p-2 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-500"
-                  >
-                    <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -515,11 +588,11 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden border-b border-indigo-500/25 bg-indigo-500/10 dark:bg-indigo-950/40"
+                    className="overflow-hidden border-b border-blue-500/25 bg-blue-500/10 dark:bg-blue-950/35"
                   >
                     <form
                       onSubmit={handleSendBroadcast}
-                      className="px-5 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+                      className="px-6 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
                     >
                       <select
                         value={broadcastTarget}
@@ -546,7 +619,7 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
                         <button
                           type="submit"
                           disabled={broadcastBusy || !broadcastMsg.trim()}
-                          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold disabled:opacity-60"
+                          className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
                         >
                           Send Live
                         </button>
@@ -555,7 +628,7 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
                             type="button"
                             onClick={() => void handleClearBroadcast()}
                             disabled={broadcastBusy}
-                            className="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold"
+                            className="px-3 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer"
                           >
                             Clear
                           </button>
@@ -566,47 +639,8 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
                 )}
               </AnimatePresence>
 
-              {/* Tab Switcher */}
-              <div className="px-5 pt-3 pb-2 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
-                <div className="inline-flex items-center p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                  {[
-                    { id: 'codes' as const, label: 'Class Codes', count: codes.length, Icon: KeyRound },
-                    { id: 'students' as const, label: 'Registered Students', count: enrollments.length, Icon: Users },
-                  ].map(({ id, label, count, Icon }) => {
-                    const active = activeTab === id;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setActiveTab(id)}
-                        className={`relative px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${
-                          active ? 'text-white' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="instructor-active-tab"
-                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-full bg-indigo-600 shadow-sm"
-                          />
-                        )}
-                        <Icon className="w-3.5 h-3.5 relative z-10" />
-                        <span className="relative z-10">{label}</span>
-                        <span
-                          className={`relative z-10 px-1.5 py-0.5 rounded-full text-[10px] ${
-                            active ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-                          }`}
-                        >
-                          {count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {errorMsg && (
-                <div className="mx-5 mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-start justify-between gap-2">
+                <div className="mx-6 mt-4 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-start justify-between gap-2">
                   <span className="break-all">{errorMsg}</span>
                   <button type="button" onClick={() => setErrorMsg(null)} className="shrink-0">
                     <X className="w-4 h-4" />
@@ -615,308 +649,459 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
               )}
 
               {/* Scrollable Tab Body */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 {activeTab === 'codes' && (
                   <>
-                    {/* Generate Class Code Form */}
+                    {/* Generate New Class Access Code Form */}
                     <form
                       onSubmit={handleCreateCode}
-                      className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 space-y-3"
+                      className="pb-6 border-b border-slate-200/80 dark:border-slate-800/90 space-y-4"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
                           Generate New Class Access Code
                         </h3>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Unlocks full Prompt Engineering Studio for the batch window
-                        </span>
+
+                        {/* Auto-Generated vs Custom Access Code Segmented Toggle */}
+                        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#090E1A] border border-slate-200 dark:border-slate-800">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCodeMode('auto');
+                              setAutoPreviewCode(generateClassCode(newBatchInput));
+                            }}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                              codeMode === 'auto'
+                                ? 'bg-blue-600/15 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-500/30'
+                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent'
+                            }`}
+                          >
+                            Auto-Generated
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCodeMode('custom')}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                              codeMode === 'custom'
+                                ? 'bg-blue-600/15 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-500/30'
+                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent'
+                            }`}
+                          >
+                            Custom Access Code
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {/* 4-Column Controls Row */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1.15fr_1fr] gap-3.5">
+                        {/* Access Code */}
                         <div>
-                          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                            Batch Number / Label
+                          <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                            Access Code
+                          </label>
+                          {codeMode === 'auto' ? (
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="text"
+                                readOnly
+                                value={autoPreviewCode}
+                                aria-label="Auto-generated access code"
+                                className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700/90 font-mono text-xs sm:text-sm font-bold tracking-wider text-slate-900 dark:text-white"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setAutoPreviewCode(generateClassCode(newBatchInput))}
+                                className="px-3.5 py-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer shrink-0"
+                              >
+                                New
+                              </button>
+                            </div>
+                          ) : (
+                            <input
+                              type="text"
+                              value={customCode}
+                              onChange={(e) => setCustomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''))}
+                              maxLength={32}
+                              required
+                              placeholder="e.g. BATCH101-LIVE"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700/90 font-mono text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-900 dark:text-white"
+                            />
+                          )}
+                        </div>
+
+                        {/* Batch Number */}
+                        <div>
+                          <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                            Batch Number
                           </label>
                           <input
                             type="text"
-                            value={newBatch}
-                            onChange={(e) => setNewBatch(e.target.value)}
+                            value={newBatchInput}
+                            onChange={(e) => handleBatchInputChange(e.target.value)}
                             maxLength={40}
                             required
-                            placeholder="Batch 1"
-                            className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold"
+                            placeholder="e.g. 101"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700/90 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white"
                           />
                         </div>
+
+                        {/* Starts At */}
                         <div>
-                          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                            Start Date &amp; Time
+                          <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                            Starts At
                           </label>
                           <input
                             type="datetime-local"
                             value={newStartLocal}
                             onChange={(e) => setNewStartLocal(e.target.value)}
                             required
-                            className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-semibold"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700/90 font-mono text-xs sm:text-sm font-semibold text-slate-900 dark:text-white"
                           />
                         </div>
+
+                        {/* Valid Duration */}
                         <div>
-                          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                            Custom Code (Optional)
+                          <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+                            Valid Duration
                           </label>
-                          <input
-                            type="text"
-                            value={customCode}
-                            onChange={(e) => setCustomCode(e.target.value.toUpperCase())}
-                            maxLength={32}
-                            placeholder="Auto-generated if blank"
-                            className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs uppercase"
-                          />
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min={1}
+                              max={365}
+                              value={durationAmount}
+                              onChange={(e) => setDurationAmount(Math.max(1, Number(e.target.value) || 1))}
+                              aria-label="Duration amount"
+                              className="w-20 px-3 py-2.5 rounded-xl bg-white dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700/90 font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white"
+                            />
+                            <select
+                              value={durationUnit}
+                              onChange={(e) => setDurationUnit(e.target.value as DurationUnit)}
+                              aria-label="Duration unit"
+                              className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700/90 text-xs sm:text-sm font-bold text-slate-900 dark:text-white"
+                            >
+                              <option value="minutes">Minutes</option>
+                              <option value="hours">Hours</option>
+                              <option value="days">Days</option>
+                            </select>
+                          </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-bold uppercase text-slate-500 mr-1">Duration:</span>
-                          {DURATION_PRESETS.map((p) => (
-                            <button
-                              key={p.mins}
-                              type="button"
-                              onClick={() => setNewDurationMins(p.mins)}
-                              className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
-                                newDurationMins === p.mins
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                              }`}
-                            >
-                              {p.label}
-                            </button>
-                          ))}
-                          <input
-                            type="number"
-                            min={5}
-                            max={10080}
-                            value={newDurationMins}
-                            onChange={(e) => setNewDurationMins(Math.max(5, Number(e.target.value) || 60))}
-                            aria-label="Duration in minutes"
-                            className="w-20 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-center"
-                          />
-                          <span className="text-[11px] text-slate-500">mins</span>
-                        </div>
-
+                      {/* Create Button Row */}
+                      <div className="flex items-center justify-end pt-1">
                         <button
                           type="submit"
                           disabled={loading}
-                          className="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm disabled:opacity-60"
+                          className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/25 cursor-pointer disabled:opacity-60"
                         >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Generate Class Code</span>
+                          Create Class Code
                         </button>
                       </div>
                     </form>
 
-                    {/* Class Codes Header + Show Archived Toggle */}
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                        Active &amp; Scheduled Codes ({visibleCodes.length})
-                      </h3>
-                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={showArchived}
-                          onChange={(e) => setShowArchived(e.target.checked)}
-                          className="rounded text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <span>Show Archived</span>
-                      </label>
-                    </div>
-
-                    {visibleCodes.length === 0 ? (
-                      <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-sm text-slate-500">
-                        No class codes yet. Generate one above to open a batch session.
+                    {/* Class Access Codes Section Header */}
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                          Class Access Codes
+                        </h3>
+                        <div className="flex items-center gap-4">
+                          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={showArchived}
+                              onChange={(e) => setShowArchived(e.target.checked)}
+                              className="rounded text-blue-600 focus:ring-blue-500"
+                            />
+                            <span>Show Archived</span>
+                          </label>
+                          <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                            {visibleCodes.length} shown
+                          </span>
+                        </div>
                       </div>
-                    ) : (
-                      <div className="space-y-3">
-                        {visibleCodes.map((c) => {
-                          const startDate = c.startsAt.toDate();
-                          const expDate = c.expiresAt.toDate();
-                          const isExpired = nowMs > expDate.getTime();
-                          const isUpcoming = nowMs < startDate.getTime();
-                          const badge = c.revoked
-                            ? { text: 'Revoked', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' }
-                            : c.archived
-                              ? { text: 'Archived', cls: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30' }
-                              : isExpired
-                                ? { text: 'Expired', cls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30' }
-                                : isUpcoming
-                                  ? { text: 'Scheduled', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30' }
-                                  : { text: 'Active', cls: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30' };
 
-                          return (
-                            <div
-                              key={c.code}
-                              className="p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-3"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-3 py-1 rounded-xl bg-slate-900 dark:bg-slate-950 text-indigo-300 font-mono text-sm font-extrabold tracking-wider">
-                                    {c.code}
-                                  </span>
-                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                                    {c.batchNumber}
-                                  </span>
-                                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}`}>
-                                    {badge.text}
-                                  </span>
-                                </div>
+                      {visibleCodes.length === 0 ? (
+                        <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 text-center text-sm text-slate-500 dark:text-slate-400">
+                          No class access codes yet. Create one above to open a batch session.
+                        </div>
+                      ) : (
+                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0B1120] divide-y divide-slate-200 dark:divide-slate-800/90 overflow-hidden">
+                          {visibleCodes.map((c) => {
+                            const startDate = c.startsAt.toDate();
+                            const expDate = c.expiresAt.toDate();
+                            const isExpired = nowMs > expDate.getTime();
+                            const isUpcoming = nowMs < startDate.getTime();
+                            const statusMeta = c.revoked
+                              ? { text: 'Revoked', cls: 'text-rose-600 dark:text-rose-400' }
+                              : c.archived
+                                ? { text: 'Archived', cls: 'text-slate-500 dark:text-slate-400' }
+                                : isExpired
+                                  ? { text: 'Expired', cls: 'text-amber-600 dark:text-amber-400' }
+                                  : isUpcoming
+                                    ? { text: 'Scheduled', cls: 'text-sky-600 dark:text-sky-400' }
+                                    : { text: 'Active', cls: 'text-emerald-600 dark:text-emerald-400' };
 
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleCopyRawCode(c.code)}
-                                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1"
-                                  >
-                                    {copiedCode === c.code ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                                    <span>{copiedCode === c.code ? 'Copied' : 'Copy Code'}</span>
-                                  </button>
+                            const remainingSummary = c.revoked
+                              ? 'Access revoked'
+                              : isUpcoming
+                                ? `Starts in ${formatHumanRemaining(startDate.getTime() - nowMs).replace(' left', '')}`
+                                : formatHumanRemaining(expDate.getTime() - nowMs);
 
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setEditingScheduleCode(editingScheduleCode === c.code ? null : c.code);
-                                      setEditStartLocal(toDatetimeLocalValue(startDate));
-                                      setEditExpireLocal(toDatetimeLocalValue(expDate));
-                                    }}
-                                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center gap-1"
-                                  >
-                                    <Clock className="w-3.5 h-3.5" />
-                                    <span>Edit Time</span>
-                                  </button>
+                            const batchStudentCount = enrollments.filter(
+                              (e) => e.batchNumber === c.batchNumber
+                            ).length;
 
-                                  <button
-                                    type="button"
-                                    onClick={() => void toggleClassCodeRevoked(c.code, !c.revoked).then(refreshAll)}
-                                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300"
-                                  >
-                                    {c.revoked ? 'Reactivate' : 'Revoke'}
-                                  </button>
+                            return (
+                              <div key={c.code} className="p-4 sm:px-5 sm:py-4 space-y-3">
+                                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                  {/* Left Metadata Stack */}
+                                  <div className="space-y-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                                      <span className="font-mono font-extrabold tracking-wide text-slate-900 dark:text-white">
+                                        {c.code}
+                                      </span>
+                                      <span className="text-slate-400 dark:text-slate-600">·</span>
+                                      <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                        {c.batchNumber}
+                                      </span>
+                                      <span className="text-slate-400 dark:text-slate-600">·</span>
+                                      <span className={`font-bold ${statusMeta.cls}`}>
+                                        {statusMeta.text}
+                                      </span>
+                                    </div>
 
-                                  <button
-                                    type="button"
-                                    onClick={() => void toggleClassCodeArchived(c.code, !c.archived).then(refreshAll)}
-                                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center gap-1"
-                                  >
-                                    <Archive className="w-3 h-3" />
-                                    <span>{c.archived ? 'Unarchive' : 'Archive'}</span>
-                                  </button>
+                                    <div className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                                      {remainingSummary}
+                                    </div>
 
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setDeletingCode(deletingCode === c.code ? null : c.code);
-                                      setDeleteWithStudents(false);
-                                    }}
-                                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 flex items-center gap-1"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                    <span>Delete</span>
-                                  </button>
-                                </div>
-                              </div>
+                                    <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                                      {startDate.toLocaleString()} → {expDate.toLocaleString()}
+                                    </div>
 
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <span>
-                                  Window: <strong className="text-slate-700 dark:text-slate-200">{startDate.toLocaleString()}</strong> →{' '}
-                                  <strong className="text-slate-700 dark:text-slate-200">{expDate.toLocaleString()}</strong>
-                                </span>
-
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-[11px] font-bold">Bulk Extend Batch:</span>
-                                  {[15, 30, 60].map((m) => (
-                                    <button
-                                      key={m}
-                                      type="button"
-                                      onClick={() => void handleBulkExtend(c, m)}
-                                      className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/15 hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 border border-teal-500/25"
-                                    >
-                                      +{m}m
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* Inline Schedule Editor */}
-                              {editingScheduleCode === c.code && (
-                                <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-end gap-2">
-                                  <div>
-                                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Start</label>
-                                    <input
-                                      type="datetime-local"
-                                      value={editStartLocal}
-                                      onChange={(e) => setEditStartLocal(e.target.value)}
-                                      className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs"
-                                    />
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                      Full Studio Access · {batchStudentCount} student{batchStudentCount === 1 ? '' : 's'} enrolled
+                                    </div>
                                   </div>
-                                  <div>
-                                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Expiration</label>
-                                    <input
-                                      type="datetime-local"
-                                      value={editExpireLocal}
-                                      onChange={(e) => setEditExpireLocal(e.target.value)}
-                                      className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs"
-                                    />
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleSaveSchedule(c.code)}
-                                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold"
-                                  >
-                                    Save Window
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setEditingScheduleCode(null)}
-                                    className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold"
-                                  >
-                                    Cancel
-                                  </button>
-                                </div>
-                              )}
 
-                              {/* Inline Delete Confirmation */}
-                              {deletingCode === c.code && (
-                                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex flex-wrap items-center justify-between gap-3">
-                                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-rose-200 cursor-pointer">
-                                    <input
-                                      type="checkbox"
-                                      checked={deleteWithStudents}
-                                      onChange={(e) => setDeleteWithStudents(e.target.checked)}
-                                      className="rounded text-rose-600"
-                                    />
-                                    <span>Also delete all students &amp; identity locks in {c.batchNumber} (clean re-test)</span>
-                                  </label>
-                                  <div className="flex items-center gap-2">
+                                  {/* Right Action Buttons */}
+                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                                     <button
                                       type="button"
-                                      onClick={() => void handleDeleteCode(c)}
-                                      className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold"
+                                      onClick={() => void handleCopyRawCode(c.code)}
+                                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/35 flex items-center gap-1.5 cursor-pointer"
                                     >
-                                      Confirm Delete
+                                      {copiedCode === c.code ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                      <span>{copiedCode === c.code ? 'Copied' : 'Copy Code'}</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setExtendingCode(null);
+                                        setDeletingCode(null);
+                                        setEditingScheduleCode(editingScheduleCode === c.code ? null : c.code);
+                                        setEditStartLocal(toDatetimeLocalValue(startDate));
+                                        setEditExpireLocal(toDatetimeLocalValue(expDate));
+                                      }}
+                                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5 cursor-pointer"
+                                    >
+                                      <Clock className="w-3.5 h-3.5" />
+                                      <span>Edit Time</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingScheduleCode(null);
+                                        setDeletingCode(null);
+                                        setExtendingCode(extendingCode === c.code ? null : c.code);
+                                      }}
+                                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/35 flex items-center gap-1.5 cursor-pointer"
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5" />
+                                      <span>Extend Batch</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => void toggleClassCodeRevoked(c.code, !c.revoked).then(refreshAll)}
+                                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35 cursor-pointer"
+                                    >
+                                      {c.revoked ? 'Reactivate' : 'Revoke'}
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => void toggleClassCodeArchived(c.code, !c.archived).then(refreshAll)}
+                                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5 cursor-pointer"
+                                    >
+                                      <Archive className="w-3.5 h-3.5" />
+                                      <span>{c.archived ? 'Unarchive' : 'Archive'}</span>
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingScheduleCode(null);
+                                        setExtendingCode(null);
+                                        setDeletingCode(deletingCode === c.code ? null : c.code);
+                                        setDeleteWithStudents(false);
+                                      }}
+                                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/35 flex items-center gap-1.5 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                      <span>Delete</span>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {/* Inline Schedule Editor */}
+                                {editingScheduleCode === c.code && (
+                                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-end gap-2.5">
+                                    <div>
+                                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                                        Starts At
+                                      </label>
+                                      <input
+                                        type="datetime-local"
+                                        value={editStartLocal}
+                                        onChange={(e) => setEditStartLocal(e.target.value)}
+                                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700 font-mono text-xs"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">
+                                        Expires At
+                                      </label>
+                                      <input
+                                        type="datetime-local"
+                                        value={editExpireLocal}
+                                        onChange={(e) => setEditExpireLocal(e.target.value)}
+                                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700 font-mono text-xs"
+                                      />
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleSaveSchedule(c.code)}
+                                      className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+                                    >
+                                      Save Window
                                     </button>
                                     <button
                                       type="button"
-                                      onClick={() => setDeletingCode(null)}
-                                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold"
+                                      onClick={() => setEditingScheduleCode(null)}
+                                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
                                     >
                                       Cancel
                                     </button>
                                   </div>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                                )}
+
+                                {/* Inline Bulk Extend Batch Bar */}
+                                {extendingCode === c.code && (
+                                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 mr-1">
+                                        Extend {c.batchNumber} &amp; all non-blocked students:
+                                      </span>
+                                      {[
+                                        { label: '+15m', mins: 15 },
+                                        { label: '+30m', mins: 30 },
+                                        { label: '+1h', mins: 60 },
+                                        { label: '+2h', mins: 120 },
+                                        { label: '+24h', mins: 1440 },
+                                      ].map((preset) => (
+                                        <button
+                                          key={preset.mins}
+                                          type="button"
+                                          onClick={() => void handleBulkExtend(c, preset.mins)}
+                                          className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 cursor-pointer"
+                                        >
+                                          {preset.label}
+                                        </button>
+                                      ))}
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5">
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={365}
+                                        value={customExtendAmount}
+                                        onChange={(e) => setCustomExtendAmount(Math.max(1, Number(e.target.value) || 1))}
+                                        aria-label="Custom extend duration"
+                                        className="w-16 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold"
+                                      />
+                                      <select
+                                        value={customExtendUnit}
+                                        onChange={(e) => setCustomExtendUnit(e.target.value as DurationUnit)}
+                                        aria-label="Custom extend unit"
+                                        className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-[#090E1A] border border-slate-300 dark:border-slate-700 text-xs font-bold"
+                                      >
+                                        <option value="minutes">Mins</option>
+                                        <option value="hours">Hours</option>
+                                        <option value="days">Days</option>
+                                      </select>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const mult =
+                                            customExtendUnit === 'days' ? 1440 : customExtendUnit === 'hours' ? 60 : 1;
+                                          void handleBulkExtend(c, Math.max(1, customExtendAmount) * mult);
+                                        }}
+                                        className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+                                      >
+                                        Apply
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setExtendingCode(null)}
+                                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Inline Delete Confirmation */}
+                                {deletingCode === c.code && (
+                                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex flex-wrap items-center justify-between gap-3">
+                                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-rose-800 dark:text-rose-200 cursor-pointer">
+                                      <input
+                                        type="checkbox"
+                                        checked={deleteWithStudents}
+                                        onChange={(e) => setDeleteWithStudents(e.target.checked)}
+                                        className="rounded text-rose-600"
+                                      />
+                                      <span>Also delete all students &amp; identity locks in {c.batchNumber} (clean re-test)</span>
+                                    </label>
+                                    <div className="flex items-center gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleDeleteCode(c)}
+                                        className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
+                                      >
+                                        Confirm Delete
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setDeletingCode(null)}
+                                        className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </>
                 )}
 
