@@ -32,6 +32,7 @@ export interface StudioSessionPayload {
     tone: string;
     storyDirection: string;
     isCustomPrompt: boolean;
+    sceneDurations?: number[];
   };
   task7: {
     activeVoice: string;

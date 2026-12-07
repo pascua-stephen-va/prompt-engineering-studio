@@ -819,14 +819,14 @@
         </div>
       </section>
 
-      <!-- TASK 3: 50-SECOND VIDEO SCRIPT -->
+      <!-- TASK 3: VARIABLE-LENGTH VIDEO SCRIPT (6s OR 10s PER SCENE) -->
       <section id="section-task-3" aria-labelledby="heading-task-3" class="m3-card-elevated p-6 sm:p-8 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700/20 pb-5">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-600 text-white">Task 3</span>
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                50-second video script · AI Tool (ChatGPT, Google Gemini & Copilot)
+                <span id="t3-duration-pill">50-second</span> video script · AI Tool (ChatGPT, Google Gemini & Copilot)
               </span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -834,10 +834,10 @@
               </span>
             </div>
             <h2 id="heading-task-3" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              Five scenes, fifty seconds, one clear payoff.
+              Five scenes, <span id="t3-heading-duration">50 seconds</span>, one clear payoff.
             </h2>
             <p class="text-sm text-slate-600 dark:text-slate-300">
-              In the <strong>same thread</strong>, customize the hook, tone, and optional story outcome below, then paste the generic master prompt into your AI Tool. The AI writes a complete 5-scene script for <strong>your character and story</strong>—with voiceover, on-screen text, image prompts, and negative prompts you will reuse in Tasks 5 and 7.
+              In the <strong>same thread</strong>, choose <strong>6s or 10s per scene</strong>, customize your hook, tone, and optional story outcome below, then paste the generic master prompt into your AI Tool. Your per-scene seconds automatically sync to Task 4's JSON prompt.
             </p>
           </div>
           <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-700/20 cursor-pointer select-none self-start">
@@ -850,13 +850,35 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 m3-card p-5 space-y-4">
             <h3 class="text-sm font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Task 3 Options · Freestyle Story & Tone Controls
+              Task 3 Options · Freestyle Story & Timing Controls
             </h3>
             <p class="text-xs text-slate-600 dark:text-slate-400">
-              Shape how your story opens, sounds, and ends. Leave the story direction blank to let the AI invent an original arc, or type any plot twist, lesson, or ending you want.
+              Pick <strong>6s</strong> or <strong>10s</strong> for each scene, and shape how your story opens, sounds, and ends. Leave the story direction blank to let the AI invent an original arc.
             </p>
+            <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase text-indigo-700 dark:text-indigo-300">
+                  Scene Clip Duration (6s or 10s per Scene)
+                </span>
+                <span id="t3-total-duration-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">
+                  Total: 50s
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-[11px] text-slate-600 dark:text-slate-400">Auto-selects matching seconds in Task 4</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-t3-all-6s" class="m3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-300 transition-colors">
+                    All 6s (30s)
+                  </button>
+                  <button type="button" id="btn-t3-all-10s" class="m3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-300 transition-colors">
+                    All 10s (50s)
+                  </button>
+                </div>
+              </div>
+              <div id="t3-scene-duration-grid" class="space-y-1.5"></div>
+            </div>
             <div>
-              <span class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1.5">Opening Hook Style (0 to 10 sec)</span>
+              <span class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1.5">Opening Hook Style (<span id="t3-hook-range-label">0 to 10 sec</span>)</span>
               <div id="t3-hook-pills" class="flex flex-wrap gap-1.5"></div>
             </div>
             <div>
@@ -874,8 +896,8 @@
               <textarea id="t3-story-direction" rows="2" placeholder="Optional: e.g. Turn this into a comeback story, add an unexpected twist in Scene 3, or end with a bittersweet choice..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-700/30 text-xs sm:text-sm text-slate-900 dark:text-white"></textarea>
             </div>
             <div class="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/25 text-xs text-slate-700 dark:text-slate-300 space-y-1">
-              <div class="font-extrabold uppercase text-teal-700 dark:text-teal-300">Fixed 50-Second Structure</div>
-              <div>1. <strong>SCENE 1 HOOK</strong> (0–10s) · 2. <strong>CONTEXT</strong> (10–20s) · 3. <strong>RE-HOOK</strong> (20–30s) · 4. <strong>VALUE</strong> (30–40s) · 5. <strong>REWARD</strong> (40–50s)</div>
+              <div id="t3-structure-heading" class="font-extrabold uppercase text-teal-700 dark:text-teal-300">50-Second 5-Scene Structure</div>
+              <div id="t3-structure-summary">1. <strong>SCENE 1 HOOK</strong> (0–10s) · 2. <strong>CONTEXT</strong> (10–20s) · 3. <strong>RE-HOOK</strong> (20–30s) · 4. <strong>VALUE</strong> (30–40s) · 5. <strong>REWARD</strong> (40–50s)</div>
             </div>
           </div>
 
@@ -985,7 +1007,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                Same Thread · Auto-Synced with Task 2 Exclusions
+                Same Thread · Auto-Synced with Task 2 & Task 3
               </span>
               <span class="text-xs font-bold uppercase tracking-wider text-teal-400">
                 Copy & Paste Generic JSON Conversion Prompt
@@ -996,6 +1018,33 @@
               <span>Copy Master JSON Prompt</span>
             </button>
           </div>
+
+          <!-- Per-Scene 6s / 10s Duration Sync Panel (Automatically selected from Task 3) -->
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-teal-500/30 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-300">
+                  Clip Duration Per Scene (6s or 10s)
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/20 text-teal-200 border border-teal-400/30">
+                  Auto-Selected from Task 3
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-t4-all-6s" class="m3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white transition-colors">
+                  All 6s (30s)
+                </button>
+                <button type="button" id="btn-t4-all-10s" class="m3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white transition-colors">
+                  All 10s (50s)
+                </button>
+                <span id="t4-total-duration-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-600 text-white">
+                  Total: 50s
+                </span>
+              </div>
+            </div>
+            <div id="t4-scene-duration-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+          </div>
+
           <pre id="t4-master-json-prompt" class="text-xs font-mono whitespace-pre-wrap text-slate-200 bg-slate-950/80 p-4 rounded-2xl max-h-80 overflow-y-auto leading-relaxed border border-slate-800"></pre>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-[11px]">
             <span class="text-amber-300/90 flex items-center gap-1.5">
@@ -1076,7 +1125,7 @@
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 1</span>
                 <input type="checkbox" data-sub-check="t5-frame-1" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
               </div>
-              <div class="font-bold text-slate-900 dark:text-white">Hook (0–10s)</div>
+              <div id="t5-scene-range-1" class="font-bold text-slate-900 dark:text-white">Hook (0–10s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 1 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
             <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
@@ -1084,7 +1133,7 @@
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 2</span>
                 <input type="checkbox" data-sub-check="t5-frame-2" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
               </div>
-              <div class="font-bold text-slate-900 dark:text-white">Context (10–20s)</div>
+              <div id="t5-scene-range-2" class="font-bold text-slate-900 dark:text-white">Context (10–20s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 2 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
             <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
@@ -1092,7 +1141,7 @@
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 3</span>
                 <input type="checkbox" data-sub-check="t5-frame-3" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
               </div>
-              <div class="font-bold text-slate-900 dark:text-white">Re-Hook (20–30s)</div>
+              <div id="t5-scene-range-3" class="font-bold text-slate-900 dark:text-white">Re-Hook (20–30s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 3 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
             <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
@@ -1100,7 +1149,7 @@
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 4</span>
                 <input type="checkbox" data-sub-check="t5-frame-4" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
               </div>
-              <div class="font-bold text-slate-900 dark:text-white">Value (30–40s)</div>
+              <div id="t5-scene-range-4" class="font-bold text-slate-900 dark:text-white">Value (30–40s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 4 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
             <label class="m3-card p-4 space-y-2 cursor-pointer hover:border-teal-500/50">
@@ -1108,7 +1157,7 @@
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-teal-600 text-white">Scene 5</span>
                 <input type="checkbox" data-sub-check="t5-frame-5" class="sub-task-checkbox w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
               </div>
-              <div class="font-bold text-slate-900 dark:text-white">Reward (40–50s)</div>
+              <div id="t5-scene-range-5" class="font-bold text-slate-900 dark:text-white">Reward (40–50s)</div>
               <p class="text-slate-600 dark:text-slate-400">Copy Scene 5 Image + Negative prompt from your Task 3 AI Tool output.</p>
             </label>
           </div>
@@ -1159,7 +1208,7 @@
               </p>
             </div>
             <p class="text-xs text-amber-700 dark:text-amber-300 font-semibold pt-2 border-t border-slate-700/15">
-              <strong>Deliverable:</strong> All five exported 10-second clips plus a prompt screenshot in Google Flow.
+              <strong>Deliverable:</strong> All five exported <span id="t6-clip-summary">10-second</span> clips plus a prompt screenshot in Google Flow.
             </p>
           </div>
         </div>
@@ -1267,7 +1316,7 @@
                 <div>• Tool 2: <strong>Clipchamp, FilmCraft or CapCut (free)</strong></div>
                 <div>• Voice speed: <strong>0.7x</strong></div>
                 <div>• Consistency: <strong>Same voice for all scenes</strong></div>
-                <div>• Export: <strong>Vertical 9:16, about 50 seconds</strong></div>
+                <div>• Export: <strong>Vertical 9:16, about <span id="t7-total-duration">50</span> seconds</strong></div>
               </div>
             </div>
           </details>
@@ -1303,7 +1352,7 @@
                 Copy <strong>A. Voiceover</strong> from Scenes 1–5 in your AI Tool thread to paste into <strong>elevenlabs.io</strong>, and copy <strong>B. Text on Screen</strong> for your editor captions.
               </p>
               <p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold pt-1">
-                <strong>Deliverable:</strong> The finished vertical video (9:16, ~50 seconds) with voiceover.
+                <strong>Deliverable:</strong> The finished vertical video (9:16, ~<span id="t7-deliverable-duration">50</span> seconds) with voiceover.
               </p>
             </div>
           </div>
@@ -1588,6 +1637,14 @@
       { value: 'neutral', label: 'Neutral / Object' }
     ];
 
+    const SCENE_DEFINITIONS = [
+      { num: 1, role: 'HOOK', label: 'Hook', hint: 'Establish setting, character & opening hook' },
+      { num: 2, role: 'CONTEXT', label: 'Context', hint: "Develop the character's routine, goal, or conflict" },
+      { num: 3, role: 'RE HOOK', label: 'Re-Hook', hint: 'Introduce a turning point, obstacle, twist, or shift' },
+      { num: 4, role: 'VALUE', label: 'Value', hint: 'Reveal the deeper meaning, realization, or insight' },
+      { num: 5, role: 'REWARD', label: 'Reward', hint: 'Resolve the story arc with a memorable closing line' }
+    ];
+
     // --- APPLICATION STATE ---
     const state = {
       task1: { ...STARTER_TASK1_PRESET },
@@ -1608,6 +1665,7 @@
         tone: 'Calm, reflective, cinematic, and authoritative',
         storyDirection: '',
         isCustomPrompt: false,
+        sceneDurations: [10, 10, 10, 10, 10],
         hookOptions: [
           'Contradiction — name the paradox',
           'Direct callout — speak to one person',
@@ -1865,7 +1923,8 @@
           hookStyle: state.task3.hookStyle,
           tone: state.task3.tone,
           storyDirection: state.task3.storyDirection,
-          isCustomPrompt: state.task3.isCustomPrompt
+          isCustomPrompt: state.task3.isCustomPrompt,
+          sceneDurations: normalizeSceneDurations(state.task3.sceneDurations)
         },
         task7: { ...state.task7 },
         taskChecks,
@@ -1911,6 +1970,7 @@
         if (typeof saved.task3.tone === 'string') state.task3.tone = saved.task3.tone;
         if (typeof saved.task3.storyDirection === 'string') state.task3.storyDirection = saved.task3.storyDirection;
         if (typeof saved.task3.isCustomPrompt === 'boolean') state.task3.isCustomPrompt = saved.task3.isCustomPrompt;
+        state.task3.sceneDurations = normalizeSceneDurations(saved.task3.sceneDurations);
         document.getElementById('t3-story-direction').value = state.task3.storyDirection;
       }
 
@@ -2018,6 +2078,7 @@
       state.task3.tone = 'Calm, reflective, cinematic, and authoritative';
       state.task3.storyDirection = '';
       state.task3.isCustomPrompt = false;
+      state.task3.sceneDurations = [10, 10, 10, 10, 10];
       document.getElementById('t3-story-direction').value = '';
 
       state.task7.activeVoice = 'Calm, clear voice';
@@ -2031,6 +2092,7 @@
       renderGenreGallery();
       renderTask1Pills();
       updateTask1And2Outputs();
+      renderSceneDurationSelectors();
       renderTask3Options();
       renderTask4MasterPrompt();
       renderTask7Interactive();
@@ -2572,7 +2634,199 @@
       saveSessionState();
     }
 
-    // --- TASK 3: GENERIC FREESTYLE 50-SECOND VIDEO SCRIPT MASTER PROMPT ---
+    // --- TASK 3 & TASK 4: SYNCHRONIZED PER-SCENE 6s / 10s DURATION & MASTER PROMPTS ---
+    function normalizeSceneDurations(raw) {
+      return Array.from({ length: 5 }, (_, idx) => {
+        const val = Array.isArray(raw) ? Number(raw[idx]) : 10;
+        return val === 6 ? 6 : 10;
+      });
+    }
+
+    function getSceneTimeline() {
+      const durations = normalizeSceneDurations(state.task3.sceneDurations);
+      let cursor = 0;
+      const scenes = SCENE_DEFINITIONS.map((def, idx) => {
+        const seconds = durations[idx];
+        const start = cursor;
+        const end = cursor + seconds;
+        cursor = end;
+        return {
+          ...def,
+          seconds,
+          start,
+          end,
+          shortRange: `${start}–${end}s`,
+          longRange: `${start} to ${end} seconds`
+        };
+      });
+      const allSix = durations.every(d => d === 6);
+      const allTen = durations.every(d => d === 10);
+      return {
+        durations,
+        scenes,
+        totalSeconds: cursor,
+        allSix,
+        allTen,
+        isUniform: allSix || allTen
+      };
+    }
+
+    function setSceneDuration(sceneIdx, seconds) {
+      if (sceneIdx < 0 || sceneIdx > 4) return;
+      const normalized = seconds === 6 ? 6 : 10;
+      state.task3.sceneDurations = normalizeSceneDurations(state.task3.sceneDurations);
+      state.task3.sceneDurations[sceneIdx] = normalized;
+      renderSceneDurationSelectors();
+      renderTask3MasterPrompt();
+      renderTask4MasterPrompt();
+      renderTask7Interactive();
+      saveSessionState();
+      showToast(`Scene ${sceneIdx + 1} set to ${normalized}s (synced to Task 4).`);
+    }
+
+    function setAllSceneDurations(seconds) {
+      const normalized = seconds === 6 ? 6 : 10;
+      state.task3.sceneDurations = [normalized, normalized, normalized, normalized, normalized];
+      renderSceneDurationSelectors();
+      renderTask3MasterPrompt();
+      renderTask4MasterPrompt();
+      renderTask7Interactive();
+      saveSessionState();
+      showToast(`All 5 scenes set to ${normalized}s (${normalized * 5}s total · synced to Task 4).`);
+    }
+
+    function renderSceneDurationSelectors() {
+      const { scenes, totalSeconds, allSix, allTen, isUniform } = getSceneTimeline();
+
+      // Update Task 3 dynamic summary labels
+      const pillEl = document.getElementById('t3-duration-pill');
+      if (pillEl) pillEl.textContent = `${totalSeconds}-second`;
+      const headingDurEl = document.getElementById('t3-heading-duration');
+      if (headingDurEl) headingDurEl.textContent = `${totalSeconds} seconds`;
+      const hookRangeEl = document.getElementById('t3-hook-range-label');
+      if (hookRangeEl) hookRangeEl.textContent = `0 to ${scenes[0].seconds} sec`;
+      const t3TotalBadge = document.getElementById('t3-total-duration-badge');
+      if (t3TotalBadge) t3TotalBadge.textContent = `Total: ${totalSeconds}s`;
+      const t3StructHead = document.getElementById('t3-structure-heading');
+      if (t3StructHead) t3StructHead.textContent = `${totalSeconds}-Second 5-Scene Structure`;
+      const t3StructSum = document.getElementById('t3-structure-summary');
+      if (t3StructSum) {
+        t3StructSum.innerHTML = scenes
+          .map(s => `${s.num}. <strong>${s.num === 1 ? 'SCENE 1 HOOK' : s.label.toUpperCase()}</strong> (${s.shortRange} · ${s.seconds}s)`)
+          .join(' · ');
+      }
+
+      // Highlight Task 3 & Task 4 "All 6s / All 10s" quick preset pills
+      const btnT3All6 = document.getElementById('btn-t3-all-6s');
+      const btnT3All10 = document.getElementById('btn-t3-all-10s');
+      if (btnT3All6) {
+        btnT3All6.className = allSix
+          ? 'm3-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm'
+          : 'm3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-300 transition-colors';
+      }
+      if (btnT3All10) {
+        btnT3All10.className = allTen
+          ? 'm3-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm'
+          : 'm3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-300 transition-colors';
+      }
+
+      const btnT4All6 = document.getElementById('btn-t4-all-6s');
+      const btnT4All10 = document.getElementById('btn-t4-all-10s');
+      if (btnT4All6) {
+        btnT4All6.className = allSix
+          ? 'm3-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-teal-600 text-white shadow-sm'
+          : 'm3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white transition-colors';
+      }
+      if (btnT4All10) {
+        btnT4All10.className = allTen
+          ? 'm3-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-teal-600 text-white shadow-sm'
+          : 'm3-pill px-2.5 py-0.5 text-[11px] font-bold bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white transition-colors';
+      }
+
+      const t4TotalBadge = document.getElementById('t4-total-duration-badge');
+      if (t4TotalBadge) t4TotalBadge.textContent = `Total: ${totalSeconds}s`;
+
+      // Render Task 3 per-scene rows
+      const t3Grid = document.getElementById('t3-scene-duration-grid');
+      if (t3Grid) {
+        t3Grid.innerHTML = '';
+        scenes.forEach((s, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-700/15';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0';
+          left.innerHTML = `<span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 truncate">Scene ${s.num} · ${s.label}</span><span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">${s.shortRange}</span>`;
+
+          const controls = document.createElement('div');
+          controls.className = 'flex items-center gap-1 shrink-0';
+          [6, 10].forEach(sec => {
+            const active = s.seconds === sec;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.className = active
+              ? 'm3-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm'
+              : 'm3-pill px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-500/15 border border-slate-700/20';
+            btn.textContent = `${sec}s`;
+            btn.addEventListener('click', () => setSceneDuration(idx, sec));
+            controls.appendChild(btn);
+          });
+
+          row.appendChild(left);
+          row.appendChild(controls);
+          t3Grid.appendChild(row);
+        });
+      }
+
+      // Render Task 4 per-scene cards (auto-synced with Task 3)
+      const t4Grid = document.getElementById('t4-scene-duration-grid');
+      if (t4Grid) {
+        t4Grid.innerHTML = '';
+        scenes.forEach((s, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-xl bg-slate-900 border border-slate-700/70 flex flex-col justify-between gap-2';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-1';
+          header.innerHTML = `<span class="text-[11px] font-extrabold text-slate-100">Scene ${s.num} · ${s.label}</span><span class="text-[10px] font-mono text-teal-300">${s.shortRange}</span>`;
+
+          const btnRow = document.createElement('div');
+          btnRow.className = 'grid grid-cols-2 gap-1';
+          [6, 10].forEach(sec => {
+            const active = s.seconds === sec;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.className = active
+              ? 'm3-pill py-1 text-[11px] font-extrabold bg-teal-600 text-white shadow-sm'
+              : 'm3-pill py-1 text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700';
+            btn.textContent = `${sec}s`;
+            btn.addEventListener('click', () => setSceneDuration(idx, sec));
+            btnRow.appendChild(btn);
+          });
+
+          card.appendChild(header);
+          card.appendChild(btnRow);
+          t4Grid.appendChild(card);
+        });
+      }
+
+      // Keep Task 5, Task 6, and Task 7 labels accurate to the chosen scene durations
+      scenes.forEach(s => {
+        const t5El = document.getElementById(`t5-scene-range-${s.num}`);
+        if (t5El) t5El.textContent = `${s.label} (${s.shortRange})`;
+      });
+      const t6ClipSummary = document.getElementById('t6-clip-summary');
+      if (t6ClipSummary) {
+        t6ClipSummary.textContent = isUniform ? `${scenes[0].seconds}-second` : '6s / 10s';
+      }
+      const t7TotalEl = document.getElementById('t7-total-duration');
+      if (t7TotalEl) t7TotalEl.textContent = String(totalSeconds);
+      const t7DelivEl = document.getElementById('t7-deliverable-duration');
+      if (t7DelivEl) t7DelivEl.textContent = String(totalSeconds);
+    }
+
     function getTask3MasterScriptPrompt() {
       const toneLine = state.task3.tone;
       const hookLine = state.task3.isCustomPrompt
@@ -2585,14 +2839,26 @@
         ? `- Story direction & outcome: ${storyDirection}`
         : '- Story message & outcome: Deliver one clear lesson, twist, or emotional payoff that grows naturally out of the character\'s story (or adapt the outcome to any direction I specify).';
 
+      const { scenes, totalSeconds, allSix, allTen, isUniform } = getSceneTimeline();
+      const durationRequirement = isUniform
+        ? `Exactly ${totalSeconds} seconds (${scenes[0].seconds} seconds per scene across 5 scenes).`
+        : `Exactly ${totalSeconds} seconds across 5 scenes (${scenes.map(s => `Scene ${s.num}: ${s.seconds}s`).join(', ')}).`;
+
+      let voiceoverRule = 'A. Voiceover: the exact narration, 12 to 20 spoken words (5 to 8 seconds). The remaining seconds are silence or ambient sound. Natural, emotionally engaging, and building on the previous scene.';
+      if (allSix) {
+        voiceoverRule = 'A. Voiceover: the exact narration, 8 to 12 spoken words (3 to 5 seconds) paced cleanly for a 6-second scene. The remaining seconds are silence or ambient sound. Natural, emotionally engaging, and building on the previous scene.';
+      } else if (!allTen) {
+        voiceoverRule = 'A. Voiceover: the exact narration paced to each scene\'s duration—8 to 12 spoken words (3 to 5 seconds) for 6-second scenes, and 12 to 20 spoken words (5 to 8 seconds) for 10-second scenes. The remaining seconds are silence or ambient sound. Natural, emotionally engaging, and building on the previous scene.';
+      }
+
       return `Act as an expert short form cinematic video scriptwriter, voiceover writer, and AI image prompt engineer specializing in visual storytelling and cinematic continuity.
 
-Your task is to generate a complete, ready to use 50 second vertical cinematic video script based entirely on the character, subject, setting, and visual style we have built earlier in this thread (the image we created, the exclusions we added, and the mood we established).
+Your task is to generate a complete, ready to use ${totalSeconds} second vertical cinematic video script based entirely on the character, subject, setting, and visual style we have built earlier in this thread (the image we created, the exclusions we added, and the mood we established).
 
 Create the entire script yourself using the context from our previous messages. Do not ask me to provide the narration, captions, or scene descriptions. Do not ask me to paste earlier prompts, because they are already in this thread.
 
 1. Video Requirements
-- Duration: Exactly 50 seconds (10 seconds per scene across 5 scenes).
+- Duration: ${durationRequirement}
 - Format: Vertical 9:16.
 - Tone: ${toneLine}.
 - Visual style: Stay faithful to the visual aesthetic established in this thread (${stylePhrase}).
@@ -2604,15 +2870,15 @@ ${storyOutcomeLine}
 - Keep the same identity, facial features, wardrobe, props, setting, weather and environment in all five scenes.
 - Use a cohesive lighting progression and a unified color palette matching ${state.task1.palette}.
 
-3. Required Scene Structure (fixed timings)
-1. SCENE 1 HOOK: 0 to 10 seconds. Establish the setting, introduce the main character, and deliver the opening hook.
-2. SCENE 2 CONTEXT: 10 to 20 seconds. Develop the character's routine, goal, or central conflict.
-3. SCENE 3 RE HOOK: 20 to 30 seconds. Introduce a turning point, obstacle, twist, or shift in perspective.
-4. SCENE 4 VALUE: 30 to 40 seconds. Reveal the deeper meaning, realization, or core insight.
-5. SCENE 5 REWARD: 40 to 50 seconds. Resolve the story arc with a memorable closing image and final takeaway (or twist ending, if specified above).
+3. Required Scene Structure (fixed per-scene timings)
+1. SCENE 1 HOOK (${scenes[0].seconds} seconds): ${scenes[0].longRange}. Establish the setting, introduce the main character, and deliver the opening hook.
+2. SCENE 2 CONTEXT (${scenes[1].seconds} seconds): ${scenes[1].longRange}. Develop the character's routine, goal, or central conflict.
+3. SCENE 3 RE HOOK (${scenes[2].seconds} seconds): ${scenes[2].longRange}. Introduce a turning point, obstacle, twist, or shift in perspective.
+4. SCENE 4 VALUE (${scenes[3].seconds} seconds): ${scenes[3].longRange}. Reveal the deeper meaning, realization, or core insight.
+5. SCENE 5 REWARD (${scenes[4].seconds} seconds): ${scenes[4].longRange}. Resolve the story arc with a memorable closing image and final takeaway (or twist ending, if specified above).
 
 4. Required Content for Every Scene
-A. Voiceover: the exact narration, 12 to 20 spoken words (5 to 8 seconds). The remaining seconds are silence or ambient sound. Natural, emotionally engaging, and building on the previous scene.
+${voiceoverRule}
 B. Text on Screen: one short caption in ALL CAPITAL LETTERS, no more than eight words.
 C. Text to Image Prompt: a detailed, independent, copy and paste ready prompt describing the character, action, setting, composition, camera framing, lighting, atmosphere and colors. Every prompt must include this exact style phrase: "${stylePhrase}." Every prompt must end with this exact phrase, with no text after it: consistent character and clothing, vertical 9:16
 D. Negative Prompt: include this exact block immediately after the Text to Image Prompt in every scene:
@@ -2629,10 +2895,11 @@ Negative prompt: ${dynamicSceneNegatives}
       if (el) el.textContent = getTask3MasterScriptPrompt();
       const statusEl = document.getElementById('t3-status-badge');
       if (statusEl) {
+        const { totalSeconds } = getSceneTimeline();
         const hasCustomDir = (state.task3.storyDirection || '').trim().length > 0;
         const matchedPreset = STORY_OUTCOME_PRESETS.find(p => p.text === (state.task3.storyDirection || '').trim());
         const outcomeLabel = matchedPreset ? `${matchedPreset.label} Arc` : (hasCustomDir ? 'Custom Story Direction' : 'Open Freestyle Arc');
-        statusEl.textContent = `${outcomeLabel} · ${state.task1.style}`;
+        statusEl.textContent = `${totalSeconds}s · ${outcomeLabel} · ${state.task1.style}`;
       }
     }
 
@@ -2698,22 +2965,43 @@ Negative prompt: ${dynamicSceneNegatives}
         toneContainer.appendChild(btn);
       });
 
+      renderSceneDurationSelectors();
       renderTask3OutcomePills();
       renderTask3MasterPrompt();
+      renderTask4MasterPrompt();
       saveSessionState();
     }
 
     // --- TASK 4: GENERIC MASTER JSON CONVERSION PROMPT ---
     function getTask4MasterJsonPrompt() {
       const dynamicJsonNegatives = getDynamicJsonNegativePrompt();
-      return `Convert the 5 scenes above into a numbered list of standalone JSON blocks (1. to 5.), with each scene formatted inside a single set of curly brackets. Do not wrap them in an array. Each block animates the still image of the same scene number. Generate each scene for a 10-second continuous motion clip in a vertical 9:16 aspect ratio, with no voiceover or spoken audio.
+      const { scenes, isUniform } = getSceneTimeline();
+      const uniformSeconds = scenes[0].seconds;
+
+      const introLine = isUniform
+        ? `Convert the 5 scenes above into a numbered list of standalone JSON blocks (1. to 5.), with each scene formatted inside a single set of curly brackets. Do not wrap them in an array. Each block animates the still image of the same scene number. Generate each scene for a ${uniformSeconds}-second continuous motion clip in a vertical 9:16 aspect ratio, with no voiceover or spoken audio.`
+        : `Convert the 5 scenes above into a numbered list of standalone JSON blocks (1. to 5.), with each scene formatted inside a single set of curly brackets. Do not wrap them in an array. Each block animates the still image of the same scene number. Generate each scene in a vertical 9:16 aspect ratio using these exact per-scene continuous motion durations: ${scenes.map(s => `Scene ${s.num} = ${s.seconds} seconds`).join(', ')}, with no voiceover or spoken audio.`;
+
+      const durationFieldLine = isUniform
+        ? `- "duration": "${uniformSeconds} seconds"`
+        : `- "duration": Use each scene's assigned duration (${scenes.map(s => `Scene ${s.num}: "${s.seconds} seconds"`).join(', ')})`;
+
+      const actionFieldLine = isUniform
+        ? `- "action": Describe continuous, ${uniformSeconds === 6 ? 'focused' : 'slow'} physical and environmental motion paced to fill a ${uniformSeconds}-second shot.`
+        : `- "action": Describe continuous physical and environmental motion paced to fill each scene's assigned duration (${scenes.map(s => `Scene ${s.num}: ${s.seconds}s`).join(', ')}).`;
+
+      const cameraFieldLine = isUniform
+        ? `- "camera movement": Describe a single, smooth cinematic camera movement paced over ${uniformSeconds} seconds.`
+        : `- "camera movement": Describe a single, smooth cinematic camera movement paced over each scene's assigned duration (6 seconds or 10 seconds).`;
+
+      return `${introLine}
 
 Include these exact fields in every scene's JSON object:
-- "duration": "10 seconds"
+${durationFieldLine}
 - "aspect_ratio": "9:16"
 - "subject": Keep the main character's description word-for-word identical across every scene.
-- "action": Describe continuous, slow physical and environmental motion paced to fill a 10-second shot.
-- "camera movement": Describe a single, smooth cinematic camera movement paced over 10 seconds.
+${actionFieldLine}
+${cameraFieldLine}
 - "negative_prompt": "${dynamicJsonNegatives}"
 
 Return only the numbered JSON blocks, with no commentary.`;
@@ -2760,10 +3048,11 @@ Return only the numbered JSON blocks, with no commentary.`;
         voiceContainer.appendChild(div);
       });
 
+      const { totalSeconds } = getSceneTimeline();
       const speeds = [
         { rate: '0.7x', desc: 'Calm cinematic pacing, recommended starting point.', default: true },
         { rate: '0.85x', desc: 'Conversational pacing, suits dialogue-style scripts.', default: false },
-        { rate: '1.0x', desc: 'Use when your script already runs tight against the 50-second duration.', default: false }
+        { rate: '1.0x', desc: `Use when your script already runs tight against the ${totalSeconds}-second duration.`, default: false }
       ];
 
       const speedContainer = document.getElementById('t7-speed-container');
@@ -2854,10 +3143,12 @@ Return only the numbered JSON blocks, with no commentary.`;
     }
 
     function exportWorkbookTxt() {
+      const { scenes, totalSeconds, isUniform } = getSceneTimeline();
+      const clipLabel = isUniform ? `five ${scenes[0].seconds}-second clips` : `five clips (${scenes.map(s => `Scene ${s.num}: ${s.seconds}s`).join(', ')})`;
       const report = [
         'PROMPT ENGINEERING STUDIO WORKBOOK & TASK OUTPUTS',
         '================================================',
-        'Workflow: One Thread · Freestyle 5-Scene Story (50s Vertical 9:16)',
+        `Workflow: One Thread · Freestyle 5-Scene Story (${totalSeconds}s Vertical 9:16)`,
         '',
         '--- TASK 1: POSITIVE PROMPT ---',
         getTask1CompiledPrompt(),
@@ -2865,7 +3156,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         '--- TASK 2: POSITIVE + NEGATIVE PROMPT (VERSION B) ---',
         document.getElementById('t2-compiled-output').textContent,
         '',
-        '--- TASK 3: 50-SECOND 5-SCENE SCRIPT MASTER PROMPT ---',
+        `--- TASK 3: ${totalSeconds}-SECOND 5-SCENE SCRIPT MASTER PROMPT ---`,
         getTask3MasterScriptPrompt(),
         '',
         '--- TASK 4: MASTER JSON CONVERSION PROMPT ---',
@@ -2877,7 +3168,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         '',
         '--- TASK 6: IMAGE TO VIDEO IN GOOGLE FLOW (SINGLE THREAD HANDOFF) ---',
         'Scroll back to your AI Tool reply from Task 4 in the same thread.',
-        'Upload each Scene frame (1 to 5) into Google Flow and paste its matching standalone JSON block (1. to 5.) to generate five 10-second clips.',
+        `Upload each Scene frame (1 to 5) into Google Flow and paste its matching standalone JSON block (1. to 5.) to generate ${clipLabel}.`,
         '',
         '--- TASK 7: ELEVENLABS + VIDEO EDITOR CONFIGURATION ---',
         '• Voiceover source: Copy Section A (Voiceover) for Scenes 1 to 5 from your Task 3 AI Tool reply.',
@@ -2886,7 +3177,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         `• Selected Voice Style: ${state.task7.activeVoice} (same voice across all scenes)`,
         `• Voice Speed: ${state.task7.activeSpeed}`,
         '• Tool 2 (Final Cut): Clipchamp, FilmCraft, or CapCut (free)',
-        '• Export: Vertical 9:16, ~50 seconds with synced voiceover and captions',
+        `• Export: Vertical 9:16, ~${totalSeconds} seconds with synced voiceover and captions`,
         '',
         '================================================'
       ].join('\n');
@@ -2915,7 +3206,8 @@ Return only the numbered JSON blocks, with no commentary.`;
             hookStyle: state.task3.hookStyle,
             tone: state.task3.tone,
             storyDirection: state.task3.storyDirection,
-            isCustomPrompt: state.task3.isCustomPrompt
+            isCustomPrompt: state.task3.isCustomPrompt,
+            sceneDurations: normalizeSceneDurations(state.task3.sceneDurations)
           },
           task7: { ...state.task7 }
         };
@@ -2983,6 +3275,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         renderGenreGallery();
         renderTask1Pills();
         updateTask1And2Outputs();
+        renderSceneDurationSelectors();
         renderTask3Options();
         renderTask4MasterPrompt();
         renderTask7Interactive();
@@ -3260,8 +3553,13 @@ Return only the numbered JSON blocks, with no commentary.`;
         copyTextToClipboard(document.getElementById('t2-compiled-output').textContent, 'Task 2 Version B prompt copied!', e.currentTarget);
       });
 
-      // Task 3 (Generic Freestyle 50-Second Script Master Prompt) setup
+      // Task 3 (Generic Freestyle Video Script Master Prompt + Per-Scene 6s/10s Durations) setup
       renderTask3Options();
+
+      document.getElementById('btn-t3-all-6s').addEventListener('click', () => setAllSceneDurations(6));
+      document.getElementById('btn-t3-all-10s').addEventListener('click', () => setAllSceneDurations(10));
+      document.getElementById('btn-t4-all-6s').addEventListener('click', () => setAllSceneDurations(6));
+      document.getElementById('btn-t4-all-10s').addEventListener('click', () => setAllSceneDurations(10));
 
       document.getElementById('t3-story-direction').addEventListener('input', (e) => {
         state.task3.storyDirection = e.target.value;
@@ -3275,9 +3573,10 @@ Return only the numbered JSON blocks, with no commentary.`;
         state.task3.tone = 'Calm, reflective, cinematic, and authoritative';
         state.task3.storyDirection = '';
         state.task3.isCustomPrompt = false;
+        state.task3.sceneDurations = [10, 10, 10, 10, 10];
         document.getElementById('t3-story-direction').value = '';
         renderTask3Options();
-        showToast('Restored default Task 3 script settings!');
+        showToast('Restored default Task 3 script & timing settings!');
       });
 
       document.getElementById('btn-copy-t3-master-prompt').addEventListener('click', (e) => {
@@ -3289,7 +3588,7 @@ Return only the numbered JSON blocks, with no commentary.`;
         window.dispatchEvent(new CustomEvent('studio:open-modal', { detail: { modal: 'script' } }));
       });
 
-      // Task 4 (Generic Master JSON Conversion Prompt) setup
+      // Task 4 (Generic Master JSON Conversion Prompt, auto-synced with Task 3 scene durations) setup
       renderTask4MasterPrompt();
 
       document.getElementById('btn-copy-t4-master-prompt').addEventListener('click', (e) => {

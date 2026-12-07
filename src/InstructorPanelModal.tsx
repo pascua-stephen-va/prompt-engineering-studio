@@ -253,7 +253,7 @@ export const InstructorPanelModal: React.FC<InstructorPanelModalProps> = ({ open
     const taskLabels = [
       { key: 'task1', label: 'Task 1 · Positive Prompt' },
       { key: 'task2', label: 'Task 2 · Negative Prompt' },
-      { key: 'task3', label: 'Task 3 · 50s Video Script' },
+      { key: 'task3', label: 'Task 3 · Video Script' },
       { key: 'task4', label: 'Task 4 · Motion JSON' },
       { key: 'task5', label: 'Task 5 · 5 Image Frames' },
       { key: 'task6', label: 'Task 6 · 5 Video Clips' },

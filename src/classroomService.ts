@@ -95,6 +95,10 @@ function sanitizeProgressPayload(
       tone: trimStr(session.task3?.tone, 120),
       storyDirection: trimStr(session.task3?.storyDirection, 500),
       isCustomPrompt: Boolean(session.task3?.isCustomPrompt),
+      sceneDurations: Array.from({ length: 5 }, (_, idx) => {
+        const val = Array.isArray(session.task3?.sceneDurations) ? Number(session.task3.sceneDurations[idx]) : 10;
+        return val === 6 ? 6 : 10;
+      }),
     },
     task7: {
       activeVoice: trimStr(session.task7?.activeVoice, 80),
